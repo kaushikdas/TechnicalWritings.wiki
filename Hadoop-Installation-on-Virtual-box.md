@@ -1,6 +1,7 @@
 ### Step 1: Installing Virtual box
 1. Go to [VirtualBox.org](https://www.virtualbox.org).
-2. Download the latest version of virtual box by clicking donwload button ![Download Button](https://github.com/kaushikdas/resources/blob/master/dldVboxBtnImg.png) (at the time of writing this page the version available is 6.1.4)
+2. Download the latest version of virtual box by clicking donwload button ![Download Button](https://github.com/kaushikdas/resources/blob/master/dldVboxBtnImg.png) 
+(at the time of writing this page the version available is 6.1.4)
 3. After downloading, install the virtual box by clicking the downloaded exe file and selecting the _default options_.
 ### Step 2: Downloading Hortonworks Sandbox
 1. Go to [Cloudera Downloads](https://www.cloudera.com/downloads.html)
