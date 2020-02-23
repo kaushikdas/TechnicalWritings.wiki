@@ -1,0 +1,63 @@
+## Hadoop Installation on Virtual box
+### Step 1: Installing Virtual box
+1. Go to [VirtualBox.org](https://www.virtualbox.org).
+2. Download the latest version of virtual box by clicking download button ![Download Button](https://github.com/kaushikdas/resources/blob/master/dldVboxBtnImg.png)
+
+(at the time of writing this page the version available is 6.1.4)
+
+3. After downloading, install the virtual box by clicking the downloaded exe file and selecting the _default options_.
+### Step 2: Downloading Hortonworks Sandbox
+1. Go to [Cloudera Downloads](https://www.cloudera.com/downloads.html)
+2. Find the **Hortonworks Sandbox** link and click **Download the Hortonworks Sandbox**
+3. Click on **Download Now** button available under **Hortonworks HDP**
+4. Choose **Virtualbox** type of installation and click **Let's Go!** button
+5. Fill the form, accept terms and click **Submit** button
+6. Select and download **2.5.0** from **Older Versions** (_because of its less memory requirements_) to download 2.5.0 version of Hortonworks Sandbox environment (a `.ova` file)
+
+## Interacting with Hortonworks Sandbox
+
+Launch the sandbox virtual machine using *Oracle VM Virtualbox* and then connect to the sandbox using an SSH terminal:
+
+```shell
+$ ssh maria_dev@127.0.0.1 -p 2222 # connect using Git Bash in Win 10
+```
+
+Alternatively we can connect using (say) PuTTY. Password for the username `maria_dev` is also `maria_dev`.
+
+### Copying files to HDFS
+1. Using terminal
+    1. Download file from Internet directly to the sandbox:
+        ```shell
+        [maria_dev@sandbox ~]$ wget http://media.sundog-soft.com/hadoop/ml-100k/u.data
+        [maria_dev@sandbox ~]$
+        u.data
+        ````
+    2. Copy the file from local machine downloaded from the Internet to sandbox using `scp`:
+        ```shell
+        $ scp -P 2222 ~/Downloads/ml-100k.zip maria_dev@127.0.0.1:/home/maria_dev/.
+        maria_dev@127.0.0.1's password:
+        ml-100k.zip
+
+        [maria_dev@sandbox ~]$ ls
+        ml-100k.zip  u.data
+        [maria_dev@sandbox ~]$ unzip ml-100k.zip
+        Archive:  ml-100k.zip
+           creating: ml-100k/
+           ...
+        ````
+        > To download `ml-100k.zip` 
+        > 1. Go to `https://grouplens.org/`
+        > 2. Go to *datasets*
+        > 3. Scroll down and download `ml-100k.zip` from *older datasets* > *MovieLens 100K Dataset*
+    3. Copy the file to HDFS:
+        ```shell
+        # The command to operate on hadoop file system: hadoop fs -xxx
+        [maria_dev@sandbox ~]$ hadoop fs -ls # at this stage it is empty
+        [maria_dev@sandbox ~]$ hadoop fs -mkdir ml-100k # this will create ml-100k dir
+        [maria_dev@sandbox ~]$ hadoop fs -ls
+        Found 1 items
+        drwxr-xr-x   - maria_dev hdfs          0 2020-02-21 17:10 ml-100k
+        [maria_dev@sandbox ~]$ hadoop fs -copyFromLocal u.data ml-100k/u.data # copyFromLocal
+        [maria_dev@sandbox ~]$ hadoop fs -ls ml-100k/u.data
+        -rw-r--r--   1 maria_dev hdfs    2079229 2020-02-21 17:10 ml-100k/u.data
+        ```
