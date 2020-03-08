@@ -24,6 +24,98 @@ $ ssh maria_dev@127.0.0.1 -p 2222 # connect using Git Bash in Win 10
 
 Alternatively we can connect using (say) PuTTY. Password for the username `maria_dev` is also `maria_dev`.
 
+## Installing software in Hortonworks Sandbox
+
+Software can be installed using `yum`:
+```shell
+[maria_dev@sandbox ~]$ su
+Password:
+su: incorrect password
+[maria_dev@sandbox ~]$ su
+Password:
+[root@sandbox maria_dev]# yum install vim
+Loaded plugins: fastestmirror, ovl, priorities
+Setting up Install Process
+Loading mirror speeds from cached hostfile
+ * base: mirrors.piconets.webwerks.in
+ * epel: mirrors.piconets.webwerks.in
+ * extras: mirrors.piconets.webwerks.in
+ * updates: mirrors.piconets.webwerks.in
+Resolving Dependencies
+--> Running transaction check
+…
+Total download size: 7.8 M
+Installed size: 23 M
+Is this ok [y/N]: y
+Downloading Packages:
+…
+
+Complete!
+[root@sandbox maria_dev]# exit
+exit
+[maria_dev@sandbox ~]$
+``` 
+If below `403 Forbidden` error comes with `yum install`:
+```shell
+[root@sandbox maria_dev]# yum install vim
+Loaded plugins: fastestmirror, ovl, priorities
+Setting up Install Process
+Determining fastest mirrors
+epel/metalink                                                                                                                                                                              | 6.7 kB     00:00
+ * base: mirrors.piconets.webwerks.in
+ * epel: mirrors.piconets.webwerks.in
+ * extras: mirrors.piconets.webwerks.in
+ * updates: mirrors.piconets.webwerks.in
+AMBARI.2.4.0.0-2.x                                                                                                                                                                         | 2.9 kB     00:00
+AMBARI.2.4.0.0-2.x/primary_db                                                                                                                                                              | 8.3 kB     00:00
+HDP-2.5                                                                                                                                                                                    | 2.9 kB     00:00
+HDP-2.5/primary_db                                                                                                                                                                         |  69 kB     00:00
+HDP-UTILS-1.1.0.21                                                                                                                                                                         | 2.9 kB     00:00
+HDP-UTILS-1.1.0.21/primary_db                                                                                                                                                              |  36 kB     00:00
+base                                                                                                                                                                                       | 3.7 kB     00:00
+base/primary_db                                                                                                                                                                            | 4.7 MB     00:00
+epel                                                                                                                                                                                       | 5.3 kB     00:00
+epel/primary_db                                                                                                                                                                            | 6.1 MB     00:00
+extras                                                                                                                                                                                     | 3.4 kB     00:00
+extras/primary_db                                                                                                                                                                          |  29 kB     00:00
+mysql-connectors-community                                                                                                                                                                 | 2.5 kB     00:00
+mysql-connectors-community/primary_db                                                                                                                                                      |  46 kB     00:00
+mysql-tools-community                                                                                                                                                                      | 2.5 kB     00:00
+mysql-tools-community/primary_db                                                                                                                                                           |  55 kB     00:00
+mysql56-community                                                                                                                                                                          | 2.5 kB     00:00
+mysql56-community/primary_db                                                                                                                                                               | 286 kB     00:00
+puppetlabs-deps                                                                                                                                                                            | 2.5 kB     00:00
+puppetlabs-deps/primary_db                                                                                                                                                                 |  12 kB     00:00
+puppetlabs-products                                                                                                                                                                        | 2.5 kB     00:00
+puppetlabs-products/primary_db                                                                                                                                                             |  85 kB     00:00
+http://dev2.hortonworks.com.s3.amazonaws.com/repo/dev/master/utils/repodata/repomd.xml: [Errno 14] PYCURL ERROR 22 - "The requested URL returned error: 403 Forbidden"
+Trying other mirror.
+To address this issue please refer to the below knowledge base article
+
+https://access.redhat.com/solutions/69319
+
+If above article doesn't help to resolve this issue please open a ticket with Red Hat Support.
+
+Error: Cannot retrieve repository metadata (repomd.xml) for repository: sandbox. Please verify its path and try again
+[root@sandbox maria_dev]#
+```
+please try below solution (https://community.cloudera.com/t5/Support-Questions/sandbx-repo-problem/td-p/196580):
+```shell
+# cat > /etc/yum.repos.d/sandbox.repo 
+[sandbox]
+baseurl=http://dev2.hortonworks.com.s3.amazonaws.com/repo/dev/master/utils/
+name=Sandbox repository (tutorials)
+gpgcheck=0
+enabled=0
+[Ctrl-D]
+#
+```
+After setting the `enabled=0` in the `/etc/yum.repos.d/sandbox.repo` file perform a `yum clean` and then try the installation again:
+```shell
+# yum clean all
+# yum install vim
+```
+
 ### Copying files to HDFS
 1. Using terminal
     1. Download file from Internet directly to the sandbox:
