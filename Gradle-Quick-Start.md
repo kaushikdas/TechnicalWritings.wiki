@@ -1,3 +1,6 @@
+### Introduction
+
+
 ### Creating Gradle Project in IntelliJ (Community 2020.1)
 1. File -> New -> Project
 2. Select Gradle and Java (under "Additional Libraries and Frameworks:")
