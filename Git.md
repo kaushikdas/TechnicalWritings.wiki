@@ -37,17 +37,17 @@ fi
 ### View Git log
 
 ```shell
-$ git log -n 5                             # View recent FIVE commits
+$ git log -n 5                                                # View recent FIVE commits
 
-$ git log --since=2019-01-01               # Commits from 01 Jan, 2019
+$ git log --since=2019-01-01                                  # Commits from 01 Jan, 2019
 
-$ git log --until=2019-01-01               # Commits till 01 Jan, 2019
+$ git log --until=2019-01-01                                  # Commits till 01 Jan, 2019
 
 $ git log --since=2019-01-01 --until=2019-01-05               # Commits between 01-05 Jan, 2019
 
-$ git log --author="Kaushik"               # commits from "Kaushik" (any part of the name)
+$ git log --author="Kaushik"                                  # commits from "Kaushik" (any part of the name)
 
-$ git log --grep="bug fix"                 # commit for "bug fix" (in commit message)
+$ git log --grep="bug fix"                                    # commit for "bug fix" (in commit message)
 ```
 
 ### Git "Three Trees"
@@ -60,3 +60,29 @@ $ git log --grep="bug fix"                 # commit for "bug fix" (in commit mes
                ~----<-<-------*------<-<--------*
 
 ```
+_NOTE_
+- `git commit -a` or `git commit --all` stages and commits ALL changes to tracked files (i.e., directly takes changes from WORKING to REPOSITORY)
+  - Untracked files (like a newly created file) are not included
+  - Use `git commit -am` to include the commit message right with the command   
+
+### Seeing the changes
+```shell
+$ git diff                 # difference between WORKING and STAGING
+ 
+$ git diff --staged        # difference between STAGING and REPOSITORY 
+
+$ git diff --color-words   # difference pin pointed within a line
+```
+- The diff is displayed in paginated fashion
+  - Press `b` (or `f`) to navigate back (or front) between the different changes
+  - Press `-S` to toggle line wrapping while viewing diff
+#### See committed changes
+```shell
+$ git show 1c16564                          # Shows the content of the commit with SHA 1c16564 (either full SHA or first 6-8 chars)
+
+$ git show 1c16564 --color-words            # difference pin pointed within a line
+
+$ git diff 1c16564..9cdff6 --color-words    # Changes between two commits: 1c16564 (from commit SHA) - 9cdff6 (to commit SHA)
+
+$ git diff 1c16564..HEAD --color-words    # Changes between two commits: 1c16564 (from commit SHA) - HEAD (latest commit)
+``` 
