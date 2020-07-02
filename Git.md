@@ -49,3 +49,14 @@ $ git log --author="Kaushik"               # commits from "Kaushik" (any part of
 
 $ git log --grep="bug fix"                 # commit for "bug fix" (in commit message)
 ```
+
+### Git "Three Trees"
+```
+                add                     commit  
+             -------->                 -------->
+    WORKING             STAGING INDEX             REPOSITORY
+             \                ^                   /
+              \               |                  /
+               ~----<-<-------*------<-<--------*
+
+```
