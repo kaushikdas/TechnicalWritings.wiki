@@ -1,10 +1,10 @@
 ### Git Configuration
 
-- System
+- System (Global)
   - Location
     - Linux: `/etc/gitconfig`
     - Windows: `Program Files\Git\etc\gitconfig`
-  - Command to edit: `git config --global` (`system` is a _modifier_)
+  - Command to edit: `git config --global` (`global` is a _modifier_)
 - User
   - Location
     - Linux: `~/.gitconfig`
@@ -34,4 +34,18 @@ if [ -f ~/.git-completion.bash ]; then    # downloaded this file from git's gith
     source ~/.git-completion.bash
 fi 
 ```
-a
+### View Git log
+
+```shell
+$ git log -n 5                             # View recent FIVE commits
+
+$ git log --since=2019-01-01               # Commits from 01 Jan, 2019
+
+$ git log --until=2019-01-01               # Commits till 01 Jan, 2019
+
+$ git log --since=2019-01-01 --until=2019-01-05               # Commits between 01-05 Jan, 2019
+
+$ git log --author="Kaushik"               # commits from "Kaushik" (any part of the name)
+
+$ git log --grep="bug fix"                 # commit for "bug fix" (in commit message)
+```
