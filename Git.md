@@ -124,3 +124,15 @@ To revert a complete commit use `git revert <SHA_of_commit_to_revert>`
   - `-f` will delete all untracked files permanently
   - `-n` will do a dry run
   - `-i` is interactive version
+
+### Global `gitignore `
+
+`git config -–global core.excludesfile <git ignore file path>`.
+
+For example:
+
+`git config -–global core.excludesfile ~/.gitgnore`
+
+### Tracking empty directory
+
+Create an empty file (conventionally the file name `.gitkeep` is used) inside empty directory to be tracked.
