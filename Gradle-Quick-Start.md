@@ -79,6 +79,36 @@ import com.google.gson.GsonBuilder;
 * Need to manually find and download the jar
 * Manage updates if the version of the GSON library changes
 
+### 3. Java Plugin for Gradle
+* Makes Gradle "Java aware"
+* Defines a set of tasks for Java builds (many kinds of plugins available)
+* Applying a plugin
+  * Write `apply plugin: '<plugin name>'` in `build.gradle` — `apply plugin: 'java'`
+* Main tasks added
+  * Clean
+  * Compile
+  * Assemble
+  * Test
+
+### 4. Add Gradle to Simple Java Project (SensorEvent)
+1. Create the Java as described [Section 2](#2.-Creating-Java-Project-in-IntelliJ-(Community-2020.1)-without-using-Gradle)
+2. Create a new file `build.gradle` under the root directory
+3. Apply Java plugin:
+```groovy
+apply plugin: 'java'
+```
+4.  Add source code declaration to `build.gradle`
+```groovy
+sourceSets {
+   main {
+       java.srcDirs = ['src']
+   }
+}
+```
+5. Add external library dependency
+6. Add repository declaration
+ 
+
 ### Creating Gradle Project in IntelliJ (Community 2020.1)
 1. File -> New -> Project
 2. Select Gradle and Java (under "Additional Libraries and Frameworks:")
