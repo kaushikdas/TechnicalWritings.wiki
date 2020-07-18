@@ -91,7 +91,7 @@ import com.google.gson.GsonBuilder;
   * Test
 
 ### 4. Add Gradle to Simple Java Project (SensorEvent)
-1. Create the Java as described [Section 2](#2.-Creating-Java-Project-in-IntelliJ-(Community-2020.1)-without-using-Gradle)
+1. Create the Java as described [Section 2](#2-creating-java-project-in-intellij-community-20201-without-using-gradle)
 2. Create a new file `build.gradle` under the root directory
 3. Apply Java plugin:
 ```groovy
