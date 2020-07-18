@@ -1,5 +1,83 @@
-### Introduction
+### 1. Introduction
+#### 1.1. Six Key Features of Gradle
+1. **Build** File
+2. Construction of a **Graph** of Tasks
+3. **Execution** of Tasks
+4. **Dependency** Management
+5. Use of **Repositories**
+6. **Self** Updating
 
+##### 1.1.1. Build File
+* Human and machine readable instruction file
+* Partly declarative and partly programmatic
+  * Uses DSL (**D**omain **S**pecific **L**anguage) to describe the build
+  * Uses Groovy (or Kotlin) to specify lower level details of the build
+* Default name: `build.gradle`
+
+##### 1.1.2. **Graph** of Tasks
+* Tasks: detailed build steps
+* Gradle parses the build file and creates a **DAG** (**D**irected **A**cyclic **G**raph) of tasks
+
+##### 1.1.3. Execution of Tasks
+* Executes as per the order indicated by the DAG
+  * Output of task = Input of the (next) task
+  * Saves output of the each task
+    * When we **rerun** the build _if the output of a task remains the same then there is no need to run the next task_ because its output will not change
+
+##### 1.1.4. Dependency Management
+* Dependencies to external Java code and libraries
+* May have transitive dependencies
+* Ensures that right version of the dependencies 
+
+##### 1.1.5. Use of Repositories
+* Repositories: Storehouse of external dependencies
+  * On the Internet/with the enterprise/on the local machine
+
+##### 1.1.6. Self Updating
+* Automatically updates to newer version
+* Auto-retrieval of newer versions of dependencies
+
+### 2. Creating Java Project in IntelliJ (Community 2020.1) without using Gradle
+* Create Java project to emulate a very basic Sensor Event
+  1. File -> New -> Project
+  2. Select Java
+  3. Give a name GradleLab _GradleLab_NoGradle_
+  4. Create a Package `lab.java.gradle.kaushik` under the created project
+
+  Project Structure
+  ```
+  GradleLab_NoGradle
+  ├── .idea
+  ├── src
+      └── lab.java.gradle.kaushik
+          └── SensorEvent.java 
+  ```
+* This project is a simple Java project that does not use any external dependency
+* Now let us introduce an external dependency (to Google GSON library) to convert this simple sensor event to a JSON string
+  1. Create a directory `libs` under the root folder
+  2. Download Google GSON library from Maven repository on the Internet and place the downloaded jar to `libs` directory
+  3. **(Important)** Right click the `libs` folder in IntelliJ and select "Add as Library..."
+  Project Structure
+  ```
+  GradleLab_NoGradle
+  ├── .idea
+  ├── libs
+  │   └── gson-2.8.0.jar
+  └── src
+      └── lab.java.gradle.kaushik
+          └── SensorEvent.java 
+  ```
+* With this done we can now use the GSON library in our Java project
+  * We need to import some GSON specific code, ex.:
+```java
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+```
+[Ref. https://github.com/kaushikdas/InterestingCodes/tree/master/Java/GradleLab_NoGradle]
+
+#### 2.1. Problems with this approach
+* Need to manually find and download the jar
+* Manage updates if the version of the GSON library changes
 
 ### Creating Gradle Project in IntelliJ (Community 2020.1)
 1. File -> New -> Project
