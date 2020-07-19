@@ -52,11 +52,32 @@
       └── lab.java.gradle.kaushik
           └── SensorEvent.java 
   ```
-* This project is a simple Java project that does not use any external dependency
+* This project is a simple Java project that does not use any external dependency - it just prints the `SensorEvent` object using its `toString` method:
+  ```java
+    ...
+    @Override
+    public String toString() {
+        return "SensorEvent{" +
+                "id='" + id + '\'' +
+                ", capability='" + capability + '\'' +
+                ", value='" + value + '\'' +
+                '}';
+    }
+
+    public static void main(String[] args) {
+        SensorEvent sensorEvent = new SensorEvent();
+        sensorEvent.setId("100-101-102-103");
+        sensorEvent.setCapability("motionSensor");
+        sensorEvent.setValue("active");
+
+        System.out.println(sensorEvent.toString());
+    }
+  ```
 * Now let us introduce an external dependency (to Google GSON library) to convert this simple sensor event to a JSON string
   1. Create a directory `libs` under the root folder
   2. Download Google GSON library from Maven repository on the Internet and place the downloaded jar to `libs` directory
-  3. **(Important)** Right click the `libs` folder in IntelliJ and select "Add as Library..."
+      > **(Important)** Right click the `libs` folder in IntelliJ and select "Add as Library..."
+
   Project Structure
   ```
   GradleLab_NoGradle
@@ -72,6 +93,15 @@
 ```java
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+...
+    public static void main(String[] args) {
+        ...
+        System.out.println(sensorEvent.toString());
+
+        Gson json = new GsonBuilder().create();
+        String jsonEventString = json.toJson(sensorEvent);
+        System.out.println(jsonEventString);
+    }
 ```
 [Ref. https://github.com/kaushikdas/InterestingCodes/tree/master/Java/GradleLab_NoGradle]
 
@@ -90,7 +120,7 @@ import com.google.gson.GsonBuilder;
   * Assemble
   * Test
 
-### 4. Add Gradle to Simple Java Project (SensorEvent)
+#### 3.1. Add Gradle to Simple Java Project (SensorEvent)
 1. Create the Java as described [Section 2](#2-creating-java-project-in-intellij-community-20201-without-using-gradle)
 2. Create a new file `build.gradle` under the root directory
 
@@ -107,10 +137,39 @@ import com.google.gson.GsonBuilder;
     ```groovy
     apply plugin: 'java'
     ```
+   This steps enables the simple project with gradle. To verify, we can go to Terminal in IntelliJ (or open command prompt and go to this project root path) and run below command and see that it shows various steps under the build task (notice `Task :compileJava NO-SOURCE` indicating there are no sources added to compile yet:
+   ```cmd
+   ❯ gradle build --console plain
+   > Task :compileJava NO-SOURCE
+   > Task :processResources NO-SOURCE
+   > Task :classes UP-TO-DATE
+   > Task :jar UP-TO-DATE
+   > Task :assemble UP-TO-DATE
+   > Task :compileTestJava NO-SOURCE
+   > Task :processTestResources NO-SOURCE
+   > Task :testClasses UP-TO-DATE
+   > Task :test NO-SOURCE
+   > Task :check UP-TO-DATE
+   > Task :build UP-TO-DATE
+
+   BUILD SUCCESSFUL in 1s
+   1 actionable task: 1 up-to-date
+   ❯ 
+
+   ```
+   In older version of gradle we could just run `gradle build` to get the output like above. But with new gradle version (my version is 6.4.1) it gives very short output:
+   ```cmd
+   ❯ gradle build
+
+   BUILD SUCCESSFUL in 1s
+   1 actionable task: 1 up-to-date
+   <-------------> 0% WAITING
+   ❯ 
+   ```
 4.  Add source code declaration to `build.gradle`
     ```groovy
     sourceSets {                   // Add source set 
-       main {                      // For main
+       main {                      // For main Java code (and not Test code, we don't have any yet)
            java.srcDirs = ['src']  // Add directory containing source files...
                                    // ... add multiple dirs (if any) separated by commas 
        }
@@ -119,15 +178,122 @@ import com.google.gson.GsonBuilder;
 5. Add external library dependency
     ```groovy
     dependencies {
-        compile 'com.goole.code.gson:gson:2.8.6'    // compile config
-                                                // '<co_name.artifact_name.artifact_version>
+        compile 'com.google.code.gson:gson:2.8.6' // compile config
+                                                  // '<co_name.artifact_name.artifact_version>
     }
     ```
+    > This `compile` configuration for dependencies is deprecated now (with my gradle version 5.4.1) and instead `implementation` is the recommended configuration. The `compile` configuration adds the dependecies as shown below with the command `gradle dependencies`.
+
+   ```cmd
+   ❯ gradle dependencies
+
+   > Task :dependencies
+
+   ------------------------------------------------------------
+   Root project
+   ------------------------------------------------------------
+
+   annotationProcessor - Annotation processors and their dependencies for source set 'main'.
+   No dependencies
+
+   apiElements - API elements for main. (n)
+   No dependencies
+
+   archives - Configuration for archive artifacts. (n)
+   No dependencies
+
+   compileClasspath - Compile classpath for source set 'main'.
+   \--- com.google.code.gson:gson:2.8.6
+
+   compileOnly - Compile only dependencies for source set 'main'. (n)
+   No dependencies
+
+   default - Configuration for default artifacts. (n)
+   No dependencies
+
+   implementation - Implementation only dependencies for source set 'main'. (n)
+   No dependencies
+
+   runtimeClasspath - Runtime classpath of source set 'main'.
+   \--- com.google.code.gson:gson:2.8.6
+
+   runtimeElements - Elements of runtime for main. (n)
+   No dependencies
+
+   runtimeOnly - Runtime only dependencies for source set 'main'. (n)
+   No dependencies
+
+   testAnnotationProcessor - Annotation processors and their dependencies for source set 'test'.
+   No dependencies
+
+   testCompileClasspath - Compile classpath for source set 'test'.
+   \--- com.google.code.gson:gson:2.8.6
+
+   testCompileOnly - Compile only dependencies for source set 'test'. (n)
+   No dependencies
+
+   testImplementation - Implementation only dependencies for source set 'test'. (n)
+   No dependencies
+
+   testRuntimeClasspath - Runtime classpath of source set 'test'.
+   \--- com.google.code.gson:gson:2.8.6
+
+   testRuntimeOnly - Runtime only dependencies for source set 'test'. (n)
+   No dependencies
+
+   A web-based, searchable dependency report is available by adding the --scan option.
+
+   Deprecated Gradle features were used in this build, making it incompatible with Gradle 7.0.
+   Use '--warning-mode all' to show the individual deprecation warnings.
+   See https://docs.gradle.org/6.4.1/userguide/command_line_interface.html#sec:command_line_warnings
+
+   BUILD SUCCESSFUL in 1s
+   1 actionable task: 1 executed
+   ❯
+   ```
+    
 6. Add repository declaration
    ```groovy
    repositories {
        mavenCentral()
    }
+   ```
+
+    > With this we can run the command `gradle build` to build our project (and create `build\libs\GradleLab_GsonGradle.jar`) but when we try to do "Run SensorEvent.Main()" by right clicking on the `SensorEvent.java` file inside IntelliJ it fails to execute. We need to follow below steps to run the project (**from terminal** using `gradle run`).
+
+7. Add`java` plugin in the `build.gradle` (which applies the `java` and `distribution` plugins _implicitly_ so we may even retain that - no problem)
+   ```groovy
+   apply plugin: 'java'
+   apply plugin: 'application'    // This provides 'run' task
+   ```
+8. Specify the main class name for the jar in the `build.gradle`
+   ```groovy
+   mainClassName = 'lab.java.gradle.kaushik.SensorEvent'
+   ```
+9. Build and run the project from Terminal:
+   ```cmd
+   ❯ gradle clean
+
+   Deprecated Gradle features were used in this build, making it incompatible with Gradle 7.0.
+   Use '--warning-mode all' to show the individual deprecation warnings.
+   See https://docs.gradle.org/6.4.1/userguide/command_line_interface.html#sec:command_line_warnings
+
+   BUILD SUCCESSFUL in 1s
+   1 actionable task: 1 executed
+   ❯ gradle build
+   ...
+   BUILD SUCCESSFUL in 1s
+   5 actionable tasks: 5 executed
+   ❯ gradle run
+
+   > Task :run
+   SensorEvent{id='100-101-102-103', capability='motionSensor', value='active'}
+   {"id":"100-101-102-103","capability":"motionSensor","value":"active"}
+
+   ...
+   BUILD SUCCESSFUL in 1s
+   2 actionable tasks: 1 executed, 1 up-to-date
+   ❯ 
    ```
 
 ### Creating Gradle Project in IntelliJ (Community 2020.1)
@@ -181,7 +347,7 @@ and do "Load Gradle Changes" to apply the dependency change (this will add `Grad
     logger.info("GaussianRandom");
 ```
 but no logs will come because and we will get below warnings:
-```shell
+```cmd
 SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
 SLF4J: Defaulting to no-operation (NOP) logger implementation
 ```
@@ -201,7 +367,7 @@ compile group: 'ch.qos.logback', name: 'logback-classic', version: '1.2.3'
 compile group: 'org.apache.logging.log4j', name: 'log4j-slf4j-impl', version: '2.13.3'
 ```
 6. Add log4j2 configuration properties file under `src/main/resources`. A sample `log4j2.properties` file is shown as below:
-```shell
+```cmd
 status = error
 name = PropertiesConfig
 
@@ -233,8 +399,8 @@ jar {
 }
 ```
 But this will generate an executable JAR without an dependencies. Therefore, if we run the executable jar we shall get error. For example, if we are using slf4j we shall get below error:
-```shell
->java -jar D:\GitHub\InterestingCodes\Java\Gradle\build\libs\GradleExps-1.0-SNAPSHOT.jar
+```cmd
+❯ java -jar D:\GitHub\InterestingCodes\Java\Gradle\build\libs\GradleExps-1.0-SNAPSHOT.jar
 Exception in thread "main" java.lang.NoClassDefFoundError: org/slf4j/LoggerFactory
         at kaushikd.java.exps.GaussianRandom.main(GaussianRandom.java:8)
 Caused by: java.lang.ClassNotFoundException: org.slf4j.LoggerFactory
@@ -260,8 +426,8 @@ jar {
 }
 ```
 Now if we see the JAR content, we shall see that the JAR now includes all required dependencies:
-```shell
->jar tf D:\GitHub\InterestingCodes\Java\Gradle\build\libs\GradleExps-1.0-SNAPSHOT.jar
+```cmd
+❯ jar tf D:\GitHub\InterestingCodes\Java\Gradle\build\libs\GradleExps-1.0-SNAPSHOT.jar
 META-INF/
 META-INF/MANIFEST.MF
 kaushikd/
