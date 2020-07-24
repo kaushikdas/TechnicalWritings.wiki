@@ -505,3 +505,55 @@ Fri Jul 24 20:52:05 IST 202
     - Task is a collection of (smaller) actions performed by gradle
       - _Usually_ 1-to-1 mapping between task and action
       - We can list the tasks for a project
+### 6. Gradle Project Object Model
+- Project Object Model
+  - A Java object built by Gradle
+  - Represents different _things_ in our project
+  - Used by Gradle to build projects
+  - Not a static model: _Accessible to developers for modfication_
+  - Project object
+    - 1-to-1 mapped to a `build.gradle`
+    - `preject`: corresponding object reference
+  - Task object
+    - Project is a collection of tasks (compile, create jar file etc.)
+    - Task is a collection of (smaller) actions performed by gradle
+      - _Usually_ 1-to-1 mapping between task and action
+      - We can list the tasks for a project
+#### 6.1. `project` object in `build.gradle
+```groovy
+project.depedencies {  // depedencies ≡ project.depedencies
+
+}
+
+project.buildDir = "..." // this will change the build directory...
+                         // ...from the default value of build folder
+                         // ...under the project root
+```
+List of attaributes under `project` object can be found by typing the command `gradle properties` in the terminal. More details can be found at Gradle official documentation website.
+#### 6.2. `task` object
+- `gradle tasks`
+  - Shows all the tasks available
+  - Tasks are grouped logically into different categories
+
+### 7. Dependency Mangement
+- `gradle dependencies`: Shows all dependencies of a project
+  - `gradle dependencies --configuration compile`: Shows dependencies for a requested configuration (`compile` in this case)
+  - Shows trasitive dependencies
+  ``` cmd
+  \--- org.apache.logging.log4j:log4j-slf4j-impl:2.13.3
+   +--- org.slf4j:slf4j-api:1.7.25
+   +--- org.apache.logging.log4j:log4j-api:2.13.3
+   \--- org.apache.logging.log4j:log4j-core:2.13.3
+        \--- org.apache.logging.log4j:log4j-api:2.13.3
+  ```
+  - Gradle automatically resolves conflicting depedencies w.r.t. versions of libraries requied by different dependencies (say, by upgrading dependency of one to a higher version as included by another depedency)
+- HTML report for dependency
+  - Requires another plugin `project-report` in `build.gradle` 
+  ```groovy
+  apply plugin: 'project-report'
+  ```
+  - Run gradle command `gradle htmlDependencyReport`
+    - This is generate an HTML report under a specific path as indicated in its execution output
+
+#### 7.1. Creating a library module
+- WIP
