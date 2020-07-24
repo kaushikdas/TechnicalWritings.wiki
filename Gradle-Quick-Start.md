@@ -353,13 +353,13 @@ SLF4J: Defaulting to no-operation (NOP) logger implementation
 ```
 SLF4J's plug-in mechanism looks for the `StaticLoggerBinder` class and ends up with a no operation implementation that discards all log messages. Just to avoid the above warnings we can add below dependency to `build.gradle` to bind slf4j to slf4j-nop [http://www.slf4j.org/manual.html] (note that we will still not get any logs)
 ```groovy
-    compile group: 'org.slf4j', name: 'slf4j-nop', version: '1.7.30'
+compile group: 'org.slf4j', name: 'slf4j-nop', version: '1.7.30'
 ```
 4. To get logs using `logback-classic` as underlying logger we can use below dependency to `build.gradle` :
 ```groovy
 compile group: 'ch.qos.logback', name: 'logback-classic', version: '1.2.3'
 ```
-**Using log4j2**
+Using log4j2**
 
 
 5. (Remove any previously added dependency for `logback-classic` or `slf4j-nop` and) Add below dependency to `build.gradle` to bind slf4j to log4j2:
@@ -389,7 +389,7 @@ rootLogger.appenderRef.stdout.ref = STDOUT
 ```
 With these changes we should see the logs to appear.
 
-### Creating Executable JAR
+#### 4.2. Creating Executable JAR
 Add below code to `build.gradle` to modify the `jar` task to create an executable JAR to add `Main-Class` attribute to the manifest file:
 ```groovy
 jar {
@@ -462,4 +462,4 @@ and we should be able to run the JAR.
 // ... 2. No need of ; at the end no
 // ... 3. Even () is not needed for a method call with 1 arg
 println "Hello world"
-``` 
+```
