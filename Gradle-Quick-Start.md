@@ -359,7 +359,7 @@ compile group: 'org.slf4j', name: 'slf4j-nop', version: '1.7.30'
 ```groovy
 compile group: 'ch.qos.logback', name: 'logback-classic', version: '1.2.3'
 ```
-Using log4j2**
+**Using log4j2**
 
 
 5. (Remove any previously added dependency for `logback-classic` or `slf4j-nop` and) Add below dependency to `build.gradle` to bind slf4j to log4j2:
@@ -412,7 +412,7 @@ Caused by: java.lang.ClassNotFoundException: org.slf4j.LoggerFactory
 ```
 To solve this problem we need to create a Uber JAR that will also include its dependencies.
 
-### 4.2. Creating Uber JAR
+### 4.3. Creating Uber JAR
 Modify `jar` task in `build.gradle` to include below code that will ensure that dependencies are also included in the created JAR:
 ```groovy
 jar {
