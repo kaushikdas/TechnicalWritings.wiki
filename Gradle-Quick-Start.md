@@ -296,7 +296,7 @@ import com.google.gson.GsonBuilder;
    ❯ 
    ```
 
-### Creating Gradle Project in IntelliJ (Community 2020.1)
+### 4. Creating Gradle Project in IntelliJ (Community 2020.1)
 1. File -> New -> Project
 2. Select Gradle and Java (under "Additional Libraries and Frameworks:")
 3. (Optional Select Project SDK (1.8 - java version)
@@ -324,7 +324,7 @@ dependencies {
 }
 ```
 
-### Using SLF4J
+#### 4.1. Using SLF4J
 1. Add imports:
 ```java
 import org.slf4j.Logger;
@@ -412,7 +412,7 @@ Caused by: java.lang.ClassNotFoundException: org.slf4j.LoggerFactory
 ```
 To solve this problem we need to create a Uber JAR that will also include its dependencies.
 
-### Creating Uber JAR
+### 4.2. Creating Uber JAR
 Modify `jar` task in `build.gradle` to include below code that will ensure that dependencies are also included in the created JAR:
 ```groovy
 jar {
@@ -450,3 +450,16 @@ org/apache/logging/slf4j/
 ...
 ```
 and we should be able to run the JAR.
+
+### 5. Groovy Crash Course
+#### 5.1. Groovy on IntelliJ
+- Tools -> Groovy Console
+```groovy
+// We can also write...
+// ...   System.out.println("Hello world");
+// ... but that is not required
+// ... 1. System.out is automatically available
+// ... 2. No need of ; at the end no
+// ... 3. Even () is not needed for a method call with 1 arg
+println "Hello world"
+``` 
