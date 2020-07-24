@@ -412,7 +412,7 @@ Caused by: java.lang.ClassNotFoundException: org.slf4j.LoggerFactory
 ```
 To solve this problem we need to create a Uber JAR that will also include its dependencies.
 
-### 4.3. Creating Uber JAR
+#### 4.3. Creating Uber JAR
 Modify `jar` task in `build.gradle` to include below code that will ensure that dependencies are also included in the created JAR:
 ```groovy
 jar {
