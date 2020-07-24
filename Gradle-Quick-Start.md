@@ -504,4 +504,4 @@ Fri Jul 24 20:52:05 IST 202
     - Project is a collection of tasks (compile, create jar file etc.)
     - Task is a collection of (smaller) actions performed by gradle
       - _Usually_ 1-to-1 mapping between task and action
-      - We can list the tasts for a project
+      - We can list the tasks for a project
