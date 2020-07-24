@@ -451,9 +451,11 @@ org/apache/logging/slf4j/
 ```
 and we should be able to run the JAR.
 
-### 5. Groovy Crash Course
+### 5. A Super Crash Course on Groovy
+- Groovy is also a JVM language that gets compiled to byte code
+
 #### 5.1. Groovy on IntelliJ
-- Tools -> Groovy Console
+- Go to Tools -> Groovy Console
 ```groovy
 // We can also write...
 // ...   System.out.println("Hello world");
@@ -461,5 +463,45 @@ and we should be able to run the JAR.
 // ... 1. System.out is automatically available
 // ... 2. No need of ; at the end no
 // ... 3. Even () is not needed for a method call with 1 arg
-println "Hello world"
+println "Hello world!"
 ```
+- Using classes
+
+Code
+```groovy
+class DemoClass {
+    void doSomework(Closure closure) {
+        /*
+        closure can be considered as piece of code being passed
+        (similar to Java lambda) we we can invoke that code as below
+         */
+        closure.call()
+    }
+}
+
+obj = new DemoClass()  // again no need of any ending ;
+
+/* Now we invoke doSomework using obj.doSomework method by passing
+   some piece of code inside {} */
+obj.doSomework {
+    println new Date() // no need to import anything to use Date
+}
+```
+Output
+```cmd
+Fri Jul 24 20:52:05 IST 202
+```
+### 6. Gradle Project Object Model
+- Project Object Model
+  - A Java object built by Gradle
+  - Represents different _things_ in our project
+  - Used by Gradle to build projects
+  - Not a static model: _Accessible to developers for modfication_
+  - Project object
+    - 1-to-1 mapped to a `build.gradle`
+    - `preject`: corresponding object reference
+  - Task object
+    - Project is a collection of tasks (compile, create jar file etc.)
+    - Task is a collection of (smaller) actions performed by gradle
+      - _Usually_ 1-to-1 mapping between task and action
+      - We can list the tasts for a project
