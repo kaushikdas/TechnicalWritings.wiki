@@ -12,4 +12,12 @@ Summarises data using graphs and summary values
 > The _median_ number of shoes owned by a group of _ladies_ is **12** whereas the median number of shoes owned by a group of _gentlemen_ is **5**.
 
 
+
+
+|  a     | Min. | 1st Qu.| Median | Mean  | 3rd Qu. | Max. | Std. Dev. | Sample Size |
+| ——-    | ——-  | —--    |  —--   | —--   | —--     | —--  | —--       | ——-         |
+| Female | 4    | 10     | 12     | 15.75 | 20      | 58   | 10.6      | 63          |
+| Male   | 4    | 10     | 12     | 15.75 | 20      | 58   | 10.6      | 63          |
+
+
 2. Inferential statistics
