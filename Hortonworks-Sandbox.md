@@ -153,3 +153,24 @@ After setting the `enabled=0` in the `/etc/yum.repos.d/sandbox.repo` file perfor
         [maria_dev@sandbox ~]$ hadoop fs -ls ml-100k/u.data
         -rw-r--r--   1 maria_dev hdfs    2079229 2020-02-21 17:10 ml-100k/u.data
         ```
+
+## Resetting Ambari admin password
+
+- User command `ambari-admin-password-reset` ad root user
+
+```
+[maria_dev@sandbox ~]$ su
+Password:
+[root@sandbox maria_dev]# ambari-admin-password-reset
+Please set the password for admin:
+Please retype the password for admin:
+
+The admin password has been set.
+Restarting ambari-server to make the password change effective...
+...
+Waiting for server start....................
+Ambari Server 'start' completed successfully.
+[root@sandbox maria_dev]# exit
+exit
+[maria_dev@sandbox ~]$
+```
