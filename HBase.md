@@ -377,6 +377,7 @@ C00002 | 1616771311930: Kunal K Bajaj|  |   | 1616771354236: 02211223344 | 16167
   C00002                                  column=demo:education, timestamp=1616771405214, value=graduate
   2 row(s) in 0.0570 seconds
   ```
+    - Now we see both email ids
 
 - **`get`** &mdash; fetch a specific row with key
 
@@ -402,6 +403,7 @@ C00002 | 1616771311930: Kunal K Bajaj|  |   | 1616771354236: 02211223344 | 16167
   ctInfo:name                             timestamp=1616771022652, value=Sudhir Mishra
   4 row(s) in 0.0410 seconds
   ```
+    - Now we see both email ids
 
 - **`delete`** and **`deleteall`** &mdash; delete a specific column value or a full row
 
@@ -460,4 +462,201 @@ C00002 | 1616771311930: Kunal K Bajaj|  |   | 1616771354236: 02211223344 | 16167
   C00001                                  column=demo:occupation, timestamp=1616771214484, value=advocate
   1 row(s) in 0.0300 seconds
   ```
-  
+
+## 5. Other Ways to load data to HBase
+
+### 5.1. Using `mapreduce.ImportTsv`
+
+- We will create a `sales` table and populate that with sale information
+
+  - From Ambari start HBase service
+
+```
+[maria_dev@sandbox ~]$ su
+Password:
+[root@sandbox maria_dev]# su hbase
+[hbase@sandbox maria_dev]$ hbase shell
+HBase Shell; enter 'help<RETURN>' for list of supported commands.
+Type "exit<RETURN>" to leave the HBase Shell
+Version 1.1.2.2.5.0.0-1245, r53538b8ab6749cbb6fdc0fe448b89aa82495fb3f, Fri Aug 26 01:32:27 UTC 2016
+
+hbase(main):001:0> create table "kaushik:sales", "cf_order"
+NoMethodError: undefined method `table' for #<Object:0x3d3c886f>
+
+hbase(main):007:0> create "kaushik:sales", "cf_order"
+0 row(s) in 3.3440 seconds
+
+=> Hbase::Table - kaushik:sales
+
+hbase(main):008:0> describe "kaushik:sales"
+Table kaushik:sales is ENABLED
+kaushik:sales
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'cf_order', BLOOMFILTER => 'ROW', VERSIONS => '1', IN_MEMORY => 'false', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FORE
+VER', COMPRESSION => 'NONE', MIN_VERSIONS => '0', BLOCKCACHE => 'true', BLOCKSIZE => '65536', REPLICATION_SCOPE => '0'}
+1 row(s) in 0.3510 seconds
+
+hbase(main):009:0>
+
+```
+
+> 1. We will use `salesOrder.csv` from the Internet
+>
+> ```bash
+> $ curl -o ./sales.csv https://raw.githubusercontent.com/bsullins/data/master/salesOrders.csv
+>  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+>                                 Dload  Upload   Total   Spent    Left  Speed
+> 100  453k  100  453k    0     0   226k      0  0:00:02  0:00:02 --:--:--  200k
+>
+> $ ls sales.csv
+> sales.csv
+>
+> $ head sales.csv
+> RowKey,Order ID,Order Date,Ship Date,Ship Mode,Profit,Quantity,Sales
+> 1,CA-2011-100006,2013-09-07 00:00:00,2013-09-13 00:00:00,Standard Class,109.61,3.00,377.97
+> 2,CA-2011-100090,2013-07-08 00:00:00,2013-07-12 00:00:00,Standard Class,-19.09,9.00,699.19
+> 3,CA-2011-100293,2013-03-14 00:00:00,2013-03-18 00:00:00,Standard Class,31.87,6.00,91.06
+> 4,CA-2011-100328,2013-01-28 00:00:00,2013-02-03 00:00:00,Standard Class,1.33,1.00,3.93
+> 5,CA-2011-100363,2013-04-08 00:00:00,2013-04-15 00:00:00,Standard Class,7.72,5.00,21.38
+> 6,CA-2011-100391,2013-05-25 00:00:00,2013-05-29 00:00:00,Standard Class,6.73,2.00,14.62
+> 7,CA-2011-100678,2013-04-18 00:00:00,2013-04-22 00:00:00,Standard Class,61.79,11.00,697.07
+> 8,CA-2011-100706,2013-12-16 00:00:00,2013-12-18 00:00:00,Second Class,17.72,8.00,129.44
+> 9,CA-2011-100762,2013-11-24 00:00:00,2013-11-29 00:00:00,Standard Class,219.08,11.00,508.62
+> ```
+>
+> 2. We will remove the 1st row:
+> ```bash
+> $ sed -i '1d' sales.csv
+>
+> $ head sales.csv
+> 1,CA-2011-100006,2013-09-07 00:00:00,2013-09-13 00:00:00,Standard Class,109.61,3.00,377.97
+> 2,CA-2011-100090,2013-07-08 00:00:00,2013-07-12 00:00:00,Standard Class,-19.09,9.00,699.19
+> ...
+> ```
+>  
+> 3. We will transfer the downloaded file to VM
+> 
+> ```bash
+> $ scp -P 2222 sales.csv maria_dev@localhost:/home/maria_dev/.
+>  
+> ```
+
+
+- Now we will copy the file `sales.csv` to HDFS
+
+```
+$ ssh -p 2222 maria_dev@localhost
+maria_dev@localhost's password:
+Last login: Fri Mar 26 10:22:44 2021 from 10.0.2.2
+
+[maria_dev@sandbox ~]$ head sales.csv
+1,CA-2011-100006,2013-09-07 00:00:00,2013-09-13 00:00:00,Standard Class,109.61,3.00,377.97
+2,CA-2011-100090,2013-07-08 00:00:00,2013-07-12 00:00:00,Standard Class,-19.09,9.00,699.19
+...
+
+[maria_dev@sandbox ~]$ hadoop fs -copyFromLocal sales.csv /tmp
+
+[maria_dev@sandbox ~]$ hadoop fs -ls /tmp
+Found 7 items
+drwxrwxrwx   - maria_dev hdfs          0 2020-03-05 17:09 /tmp/.pigjobs
+drwxrwxrwx   - maria_dev hdfs          0 2020-03-05 17:09 /tmp/.pigscripts
+drwxrwxrwx   - maria_dev hdfs          0 2020-03-05 17:09 /tmp/.pigstore
+drwxr-xr-x   - hdfs      hdfs          0 2016-10-25 07:48 /tmp/entity-file-history
+drwx-wx-wx   - ambari-qa hdfs          0 2016-10-25 07:51 /tmp/hive
+drwx------   - maria_dev hdfs          0 2020-03-05 17:14 /tmp/maria_dev
+-rw-r--r--   1 maria_dev hdfs     459327 2021-03-31 16:02 /tmp/sales.csv
+[maria_dev@sandbox ~]$
+```
+- We will now load the `kaushik:sales` HBase table with data from `sales.csv`:
+
+```
+[maria_dev@sandbox ~]$ su
+
+[root@sandbox maria_dev]# hbase org.apache.hadoop.hbase.mapreduce.ImportTsv \
+-Dimporttsv.separator=,         # field seperator in the input file
+-Dimporttsv.columns="\          # start specifiying columns
+HBASE_ROW_KEY, \                # ... 1st item is row key
+cf_order:orderId, \             # ... followed by values for 
+cf_order:orderDate, \           # ... other columns
+cf_order:shipDate, \
+cf_order:shipMode, \
+cf_order:profit, \
+cf_order:quantity, \
+cf_order:sales" \
+kaushik:sales \                 # target table name
+hdfs://sandbox.hortonworks.com:/tmp/sales.csv       # hdfs path for input csv file
+```
+
+  - This will fire a map-reduce job:
+
+```
+2021-03-31 16:39:02,868 INFO  [main] zookeeper.RecoverableZooKeeper: Process identifier=hconnection-0x62e7f11d connecting to ZooKeeper ensemble=sandbox.hortonworks.com:2181
+2021-03-31 16:39:02,879 INFO  [main] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.4.6-1245--1, built on 08/26/2016 00:47 GMT
+2021-03-31 16:39:02,879 INFO  [main] zookeeper.ZooKeeper: Client environment:host.name=sandbox.hortonworks.com
+2021-03-31 16:39:02,879 INFO  [main] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_111
+...
+```
+
+  - and the table will be filles with rows:
+
+```
+hbase(main):002:0> scan "kaushik:sales"
+...
+ 999                                     column=cf_order:shipDate, timestamp=1617208741407, value=2014-08-23 00:00:00
+ 999                                     column=cf_order:shipMode, timestamp=1617208741407, value=Same Day
+5009 row(s) in 11.8840 seconds
+
+``` 
+
+### 5.1. Using HBase REST API
+
+- HBase exposes REST API that can be directly accessed from the cleint system
+
+  - We will use a Python client to create a **sparse** table using the movie rating data:
+
+```
+$ head u.data
+0       50      5       881250949
+0       172     5       881250949
+0       133     1       881250949
+196     242     3       881250949
+186     302     3       891717742
+22      377     1       878887116
+244     51      2       880606923
+166     346     1       886397596
+298     474     4       884182806
+115     265     2       881171488
+```
+    - First column is user id, second column is movie id, 3rd column is rating of the movie by the user and last column is the rating time stamp
+    
+    - In our sparse table we will keep only the movie ratings by each user &mdash; so logically the table will be something as below:
+
+```
+  +---------+       +--------------+     +---------------+     +---------------+
+  | user_id | ----> | movie_id: 50 | --> | movie_id: 172 | --> | movie_id: 133 | 
+  +---------+       | rating: 5    |     | rating: 5     |     | rating: 5     |
+                    +--------------+     +---------------+     +---------------+
+```
+
+- We will use `starbase` Python package that provide nice programming interface over HBase REST APIs. We can use this using `pip install starbase`
+
+- To use the HBase REST interface we need to first start the HBase REST server
+
+```
+[root@sandbox maria_dev]# /usr/hdp/current/hbase-master/bin/hbase-daemon.sh \
+> start rest \        # start HBase REST service
+> -p 8000 \           # ... on port 8000
+> --infoport 8001     # ... and debugging information streaming at port 8001
+starting rest, logging to /var/log/hbase/hbase-maria_dev-rest-sandbox.hortonworks.com.out
+[root@sandbox maria_dev]#
+
+```
+- Also we need to enable the corresponding port forwarding for the VM"
+
+  1. Run VM
+  2. Running VM -> Right Click -> Settings -> Network -> Advanced -> Port Forwarding -> add 2 New port forwarding rule by clicking + icon: 
+
+| Name       | Protocol | Host IP | Host Port | Guest IP | Guest Port | 
+| ----       | ----     | ----    | ----      | ----     | ----       |
+| HBase REST | TCP | 127.0.0.1 | 8000 |  | 8000 |
+| HBase REST Info | TCP | 127.0.0.1 | 8000 |  | 8000 |
