@@ -1,3 +1,32 @@
+- [1. Introduction](#1-introduction)
+  - [1.1. Six Key Features of Gradle](#11-six-key-features-of-gradle)
+    - [1.1.1. Build File](#111-build-file)
+    - [1.1.2. **Graph** of Tasks](#112-graph-of-tasks)
+    - [1.1.3. Execution of Tasks](#113-execution-of-tasks)
+    - [1.1.4. Gradle Wrapper](#114-gradle-wrapper)
+    - [1.1.5. Dependency Management](#115-dependency-management)
+    - [1.1.6. Use of Repositories](#116-use-of-repositories)
+    - [1.1.7. Self Updating](#117-self-updating)
+  - [1.2. Essentials](#12-essentials)
+  - [1.2.1. Conventions](#121-conventions)
+- [2. Creating Java Project in IntelliJ (Community 2020.1) without using Gradle](#2-creating-java-project-in-intellij-community-20201-without-using-gradle)
+  - [2.1. Problems with this approach](#21-problems-with-this-approach)
+- [3. Java Plugin for Gradle](#3-java-plugin-for-gradle)
+  - [3.1. Add Gradle to Simple Java Project (SensorEvent)](#31-add-gradle-to-simple-java-project-sensorevent)
+- [4. Creating Gradle Project in IntelliJ (Community 2020.1)](#4-creating-gradle-project-in-intellij-community-20201)
+  - [4.1. Using SLF4J](#41-using-slf4j)
+  - [4.2. Creating Executable JAR](#42-creating-executable-jar)
+  - [4.3. Creating Uber JAR](#43-creating-uber-jar)
+- [5. A Super Crash Course on Groovy](#5-a-super-crash-course-on-groovy)
+  - [5.1. Groovy on IntelliJ](#51-groovy-on-intellij)
+- [6. Gradle Project Object Model](#6-gradle-project-object-model)
+- [6. Gradle Project Object Model](#6-gradle-project-object-model-1)
+  - [6.1. `project` object in `build.gradle](#61-project-object-in-buildgradle)
+  - [6.2. `task` object](#62-task-object)
+- [7. Dependency Mangement](#7-dependency-mangement)
+  - [7.1. Creating a library module](#71-creating-a-library-module)
+
+
 ### 1. Introduction
 #### 1.1. Six Key Features of Gradle
 1. **Build** File
@@ -103,7 +132,7 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-6.4.1-bin.zip
 zipStoreBase=GRADLE_USER_HOME
 zipStorePath=wrapper/dists
 ```
-To use gradle wrapper we can use the `gradlew` and gradle command that
+To use gradle wrapper we can use the `gradlew` and gradle task that
 we want to run. For example:
 
 ```
@@ -134,6 +163,160 @@ already)
 ##### 1.1.7. Self Updating
 * Automatically updates to newer version
 * Auto-retrieval of newer versions of dependencies
+
+#### 1.2. Essentials
+
+#### 1.2.1. Conventions
+
+- Single project build
+  ```
+  root_project_name
+  ├── build.gradle
+  ├── src
+      └──
+      ...
+  ```
+  - `src` is a directory
+  
+- Multi-project build
+  ```
+  root_project_name
+  ├── build.gradle
+  ├── settings.gradle
+  ├── module_1
+  │   ├── build.gradle
+  │   ├── src
+  │   ...
+  ├── module_2
+  │   ├── build.gradle
+  │   ├── src
+  │   ...
+  ```
+
+- Settings file `settings.gradle` inside the root directory
+  - Declares the participating projects (in case of multi-project build)
+  - Can change the default, viz. the project name
+    - By default the project name is the name the of the root directory
+    - We can get the the project name (and other project related info.
+      using the `projects` tasks. For example if we run the `projects`
+      from inside `hello-gradle` directory we get the root project name
+      as `'hello-gradle'`
+  ```
+  ~/hello-gradle $ ./gradlew projects
+
+  > Task :projects
+
+  ------------------------------------------------------------
+  Root project
+  ------------------------------------------------------------
+
+  Root project 'hello-gradle'
+  No sub-projects
+
+  To see a list of the tasks of a project, run gradlew <project-path>:tasks
+  For example, try running gradlew :tasks
+
+  BUILD SUCCESSFUL in 1s
+  1 actionable task: 1 executed
+  ```
+  - We can create the file `settings.gradle` and add the
+    `rootProject.name` property to set the project name (to some other
+    meaningful name)
+
+  ```bash
+  ~/hello-gradle $ cat settings.gradle
+  rootProject.name = "gradle-essentials"
+  ```
+  
+  ```bash
+  ~/hello-gradle $ ./gradlew projects
+
+  > Task :projects
+
+  ------------------------------------------------------------
+  Root project
+  ------------------------------------------------------------
+
+  Root project 'gradle-essentials'
+  No sub-projects
+
+  To see a list of the tasks of a project, run gradlew <project-path>:tasks
+  For example, try running gradlew :tasks
+
+  BUILD SUCCESSFUL in 1s
+  1 actionable task: 1 executed
+  ```
+    - It also shows that this vanila project has not sub-projects
+
+- Gradle properties file &mdash; `gradle.properties`
+  - Resides in the project root directory or Gradle user home directory
+  - Preconfigures the runtime behaviour
+
+  ```
+  root_project_name
+  ├── build.gradle
+  ├── settings.gradle
+  ├── gradle.properties
+  ...
+  ```
+  ```
+  ~/hello-gradle $ cat gradle.properties
+  org.gradle.logging.level = info
+  version = 1.0.0
+  ```
+    - `org.gradle.logging.level = info` changes to `info` logging level
+    - `version = 1.0.0` specifies the version of the project as `1.0.0`
+    - These propery values can also be accessed from `build.gradle`
+
+    ```groovy
+    task helloGradleTask { // Create task named helloGradleTask
+      doLast { // add a method to the task
+          println "Hello Gradle! version " + version
+      }
+    }
+    ```
+    ```bash
+    ~/hello-gradle $ ./gradlew helloGradleTask
+    Initialized native services in: C:\Users\KausPratMaha\.gradle\native
+    Found daemon DaemonInfo{pid=19928, address=[ec7419e0-52e6-41df-b1ce-c4e9a28273d5 port:55545, addresses:[/127.0.0.1]], state=Idle, lastBusy=1623506306426, context=DefaultDaemonContext[uid=13fd02a0-d0c8-4676-abb2-dd9d8032e19a,javaHome=C:\Program Files\Java\jdk1.8.0_221,daemonRegistryDir=C:\Users\KausPratMaha\.gradle\daemon,pid=19928,idleTimeout=10800000,priority=NORMAL,daemonOpts=-XX:MaxMetaspaceSize=256m,-XX:+HeapDumpOnOutOfMemoryError,-Xms256m,-Xmx512m,-Dfile.encoding=windows-1252,-Duser.country=IN,-Duser.language=en,-Duser.variant]} however its context does not match the desired criteria.
+    Java home is different.
+    Wanted: DefaultDaemonContext[uid=null,javaHome=C:\Program Files\AdoptOpenJDK\jdk-11.0.9.101-hotspot,daemonRegistryDir=C:\Users\KausPratMaha\.gradle\daemon,pid=2916,idleTimeout=null,priority=NORMAL,daemonOpts=--add-opens,java.base/java.util=ALL-UNNAMED,--add-opens,java.base/java.lang=ALL-UNNAMED,--add-opens,java.base/java.lang.invoke=ALL-UNNAMED,--add-opens,java.prefs/java.util.prefs=ALL-UNNAMED,-XX:MaxMetaspaceSize=256m,-XX:+HeapDumpOnOutOfMemoryError,-Xms256m,-Xmx512m,-Dfile.encoding=windows-1252,-Duser.country=IN,-Duser.language=en,-Duser.variant]
+    Actual: DefaultDaemonContext[uid=13fd02a0-d0c8-4676-abb2-dd9d8032e19a,javaHome=C:\Program Files\Java\jdk1.8.0_221,daemonRegistryDir=C:\Users\KausPratMaha\.gradle\daemon,pid=19928,idleTimeout=10800000,priority=NORMAL,daemonOpts=-XX:MaxMetaspaceSize=256m,-XX:+HeapDumpOnOutOfMemoryError,-Xms256m,-Xmx512m,-Dfile.encoding=windows-1252,-Duser.country=IN,-Duser.language=en,-Duser.variant]
+
+      Looking for a different daemon...
+    The client will now receive all logging from the daemon (pid: 15608). The daemon log file: C:\Users\KausPratMaha\.gradle\daemon\6.4.1\daemon-15608.out.log
+    Starting 15th build in daemon [uptime: 2 hrs 29 mins 16.03 secs, performance: 98%, non-heap usage: 19% of 268.4 MB]
+    Using 4 worker leases.
+    Starting Build
+    Settings evaluated using settings file 'C:\Users\KausPratMaha\hello-gradle\settings.gradle'.
+    Projects loaded. Root project using build file 'C:\Users\KausPratMaha\hello-gradle\build.gradle'.
+    Included projects: [root project 'gradle-essentials']
+
+    > Configure project :
+    Evaluating root project 'gradle-essentials' using build file 'C:\Users\KausPratMaha\hello-gradle\build.gradle'.
+    Compiling build file 'C:\Users\KausPratMaha\hello-gradle\build.gradle' using SubsetScriptTransformer.
+    Compiling build file 'C:\Users\KausPratMaha\hello-gradle\build.gradle' using BuildScriptTransformer.
+    All projects evaluated.
+    Selected primary task 'helloGradleTask' from project :
+    Tasks to be executed: [task ':helloGradleTask']
+    Tasks that were excluded: []
+    :helloGradleTask (Thread[Daemon worker Thread 9,5,main]) started.
+
+    > Task :helloGradleTask
+    Caching disabled for task ':helloGradleTask' because:
+      Build cache is disabled
+    Task ':helloGradleTask' is not up-to-date because:
+      Task has not declared any outputs despite executing actions.
+    Hello Gradle! version 1.0.0
+    :helloGradleTask (Thread[Daemon worker Thread 9,5,main]) completed. Took 0.021 secs.
+
+    BUILD SUCCESSFUL in 1s
+    1 actionable task: 1 executed
+    ```
+      - This time in prints lot of information because of `info` log 
+        level and also shows the version as `1.0.0` as set in the
+        `gradle.properties` file
+        
 
 ### 2. Creating Java Project in IntelliJ (Community 2020.1) without using Gradle
 * Create Java project to emulate a very basic Sensor Event
