@@ -357,7 +357,7 @@ already)
 * Now let us introduce an external dependency (to Google GSON library) to convert this simple sensor event to a JSON string
   1. Create a directory `libs` under the root folder
   2. Download Google GSON library from Maven repository on the Internet and place the downloaded jar to `libs` directory
-      > **(Important)** Right click the `libs` folder in IntelliJ and select "Add as Library..."
+      > **(Important)** Right click the added jar under `libs` folder in IntelliJ and select "Add as Library..."
 
   Project Structure
   ```
@@ -542,12 +542,12 @@ import com.google.gson.GsonBuilder;
 
     > With this we can run the command `gradle build` to build our project (and create `build\libs\GradleLab_GsonGradle.jar`) but when we try to do "Run SensorEvent.Main()" by right clicking on the `SensorEvent.java` file inside IntelliJ it fails to execute. We need to follow below steps to run the project (**from terminal** using `gradle run`).
 
-7. Add`java` plugin in the `build.gradle` (which applies the `java` and `distribution` plugins _implicitly_ so we may even retain that - no problem)
+7. Add `java` plugin in the `build.gradle` (which applies the `java` and `distribution` plugins _implicitly_ so we may even retain that - no problem)
    ```groovy
    apply plugin: 'java'
    apply plugin: 'application'    // This provides 'run' task
    ```
-8. Specify the main class name for the jar in the `build.gradle`
+8. Specify the main class name for the jar in the `build.gradle` &mdash; this comes with `application` plugin
    ```groovy
    mainClassName = 'lab.java.gradle.kaushik.SensorEvent'
    ```
@@ -576,6 +576,8 @@ import com.google.gson.GsonBuilder;
    2 actionable tasks: 1 executed, 1 up-to-date
    ❯ 
    ```
+    > * In IntelliJ it will still show error
+    > * The GSON jar will be downloaded to `~\.gradle\caches\modules-2\files-2.1\com.google.code.gson\`
 
 ### 4. Creating Gradle Project in IntelliJ (Community 2020.1)
 1. File -> New -> Project
@@ -780,7 +782,7 @@ Fri Jul 24 20:52:05 IST 202
   - Not a static model: _Accessible to developers for modfication_
   - Project object
     - 1-to-1 mapped to a `build.gradle`
-    - `preject`: corresponding object reference
+    - `project`: corresponding object reference
   - Task object
     - Project is a collection of tasks (compile, create jar file etc.)
     - Task is a collection of (smaller) actions performed by gradle
@@ -794,7 +796,7 @@ Fri Jul 24 20:52:05 IST 202
   - Not a static model: _Accessible to developers for modfication_
   - Project object
     - 1-to-1 mapped to a `build.gradle`
-    - `preject`: corresponding object reference
+    - `project`: corresponding object reference
   - Task object
     - Project is a collection of tasks (compile, create jar file etc.)
     - Task is a collection of (smaller) actions performed by gradle
