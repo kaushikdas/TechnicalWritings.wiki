@@ -9,6 +9,7 @@
     - [1.1.7. Self Updating](#117-self-updating)
   - [1.2. Essentials](#12-essentials)
   - [1.2.1. Conventions](#121-conventions)
+  - [1.2.2. Gradle Tasks](#122-gradle-tasks)
 - [2. Creating Java Project in IntelliJ (Community 2020.1) without using Gradle](#2-creating-java-project-in-intellij-community-20201-without-using-gradle)
   - [2.1. Problems with this approach](#21-problems-with-this-approach)
 - [3. Java Plugin for Gradle](#3-java-plugin-for-gradle)
@@ -316,7 +317,212 @@ already)
       - This time in prints lot of information because of `info` log 
         level and also shows the version as `1.0.0` as set in the
         `gradle.properties` file
-        
+
+
+#### 1.2.2. Gradle Tasks
+
+- Defines an executable unit of work
+- Task = set of actions
+  - Actions contain logic to be executed at runtime
+- Two types of tasks
+  - **Ad hoc** tasks
+    - Implements one-off simplicstic action implementation by defining
+      `doFirst` or `doLast`
+    - Automatically uses the default implementation of task interface
+      - Extends `DefaultTask` without explicit declaration
+      - Ex. `task helloGradleTask` explained in the previous section
+
+    ```
+    ┌──────────────┐
+    │              │
+    │ Default Task │
+    │              │
+    └──────────────┘
+           △
+           │
+           │ extends
+           │
+    ┌─────────────┐
+    │             │
+    │ Ad hoc Task │
+    │             │
+    └─────────────┘
+
+    ```
+  - Of explicitly declared **type**
+    - Complex class logic can be also abstracted by task implementation
+      &mdash; types taks in Gradle terminalogy
+    - Explicitly declares type (viz. `copy`) and does not define actions
+      as those are provided by the type (task)
+
+    ```
+    ┌──────────────┐
+    │              │
+    │  (ex.) Copy  │  ←── This can copy 
+    │              │      files & dirs
+    └──────────────┘
+           △
+           │
+           │ extends
+           │
+     ┌────────────┐
+     │            │
+     │ Typed Task │
+     │            │
+     └────────────┘
+
+    ```
+
+    - While using types tasks we need not implement any methods, we can 
+      just call the methods defined in the typed task and provide values
+      to required properties
+    - Let us add a task `copyDocs` in `build.gradle` using `Copy` typed
+      tasks that will recursively copy all the `.md` files from `md`
+      directory to `build/docs` directory
+
+      > Target (`build/docs`) directory will be created is not present
+
+    ```powershell
+    ❯ tree /f
+    Folder PATH listing for volume OS
+    Volume serial number is 7EAF-2756
+    C:.
+    │   build.gradle
+    │   gradle.properties
+    │   gradlew
+    │   gradlew.bat
+    │   settings.gradle
+    │
+    ├───.gradle
+    │   ├───6.4.1
+    │   │   │   gc.properties
+    │   │   │
+    │   │   ├───executionHistory
+    │   │   │       executionHistory.bin
+    │   │   │       executionHistory.lock
+    │   │   │
+    │   │   ├───fileChanges
+    │   │   │       last-build.bin
+    │   │   │
+    │   │   ├───fileHashes
+    │   │   │       fileHashes.bin
+    │   │   │       fileHashes.lock
+    │   │   │
+    │   │   └───vcsMetadata-1
+    │   ├───buildOutputCleanup
+    │   │       buildOutputCleanup.lock
+    │   │       cache.properties
+    │   │       outputFiles.bin
+    │   │
+    │   ├───checksums
+    │   │       checksums.lock
+    │   │
+    │   └───vcs-1
+    │           gc.properties
+    │
+    ├───gradle
+    │   └───wrapper
+    │           gradle-wrapper.jar
+    │           gradle-wrapper.properties
+    │
+    └───md
+        │   readme.md
+        │   ReadMe.txt
+        │
+        ├───sd
+        │       errors.txt
+        │       read_style.md
+        │
+        └───sd_bak
+    ```
+    ```groovy
+    task copyDocs(type: Copy) {
+        from "md"           // Call the `from` method of Copy type task
+        into "build/docs"   // Call the `to` method
+        include "**/*.md"   // ANT like include patterns
+                            // .. `**` -> scan all sub-dirs
+
+        includeEmptyDirs = false  // because by default empty dirs are
+                                  // ... also copied
+    }    
+    ```
+    Execute the `copyDocs` task:
+    ```powershell
+    ❯ gradle copyDocs
+
+    BUILD SUCCESSFUL in 2s       
+    1 actionable task: 1 executed
+
+    ```
+    Now the `build/docs` directory have the `.md` files from `md` dir:
+    ```powershell
+    ├───build
+    │   └───docs
+    │       │   readme.md
+    │       │
+    │       └───sd
+    │               read_style.md
+    ```
+    - Let us now add another typed task `createZip` using the task type
+      `Zip` to zip the contents from `build/docs` to `build/dist` 
+      (again this destination directory may not exists already)
+
+    ```groovy
+    task createZip(type: Zip) {
+      from "build/docs"
+      archiveFileName = "dccs.zip"
+      destinationDirectory = file("build/dist")
+    }
+    ```
+    ```powershell
+    ❯ gradle createZip
+
+    BUILD SUCCESSFUL in 1s
+    1 actionable task: 1 executed
+    ```
+    ```powershell
+    ❯ tree build /f
+    Folder PATH listing for volume OS
+    Volume serial number is 000000DD 7EAF:2756
+    C:\USERS\KAUSPRATMAHA\HELLO-GRADLE\BUILD
+    ├───dist
+    │       dccs.zip
+    │
+    └───docs
+        │   readme.md
+        │
+        └───sd
+                read_style.md
+    ```
+    - We can make the `createZip` task to depend on `copyDocs` task by
+      calling `dependsOn` method &mdash; then if we invoke `createZip`
+      task that will first execute the `copyDocs` task and then
+      `createZip` task:
+
+    ```groovy
+    task copyDocs(type: Copy) {
+        from "md"           // Call the `from` method of Copy type task
+        into "build/docs"   // Call the `into` method
+        include "**/*.md"   // ANT like include patterns
+                            // .. `**` -> scan all sub-dirs
+
+        includeEmptyDirs = false // because by default empty dirs are copied
+    }
+
+    task createZip(type: Zip) {
+        from "build/docs"
+        archiveFileName = "dccs.zip"
+        destinationDirectory = file("build/dist")
+        dependsOn copyDocs
+    }
+    ```
+    ```powershell
+    ❯ gradle createZip
+
+    BUILD SUCCESSFUL in 1s
+    2 actionable tasks: 2 up-to-date
+    ```
+      
 
 ### 2. Creating Java Project in IntelliJ (Community 2020.1) without using Gradle
 * Create Java project to emulate a very basic Sensor Event
@@ -357,7 +563,7 @@ already)
 * Now let us introduce an external dependency (to Google GSON library) to convert this simple sensor event to a JSON string
   1. Create a directory `libs` under the root folder
   2. Download Google GSON library from Maven repository on the Internet and place the downloaded jar to `libs` directory
-      > **(Important)** Right click the added jar under `libs` folder in IntelliJ and select "Add as Library..."
+      > **(Important)** Right click the `libs` folder in IntelliJ and select "Add as Library..."
 
   Project Structure
   ```
@@ -547,7 +753,7 @@ import com.google.gson.GsonBuilder;
    apply plugin: 'java'
    apply plugin: 'application'    // This provides 'run' task
    ```
-8. Specify the main class name for the jar in the `build.gradle` &mdash; this comes with `application` plugin
+8. Specify the main class name for the jar in the `build.gradle`
    ```groovy
    mainClassName = 'lab.java.gradle.kaushik.SensorEvent'
    ```
@@ -576,8 +782,6 @@ import com.google.gson.GsonBuilder;
    2 actionable tasks: 1 executed, 1 up-to-date
    ❯ 
    ```
-    > * In IntelliJ it will still show error
-    > * The GSON jar will be downloaded to `~\.gradle\caches\modules-2\files-2.1\com.google.code.gson\`
 
 ### 4. Creating Gradle Project in IntelliJ (Community 2020.1)
 1. File -> New -> Project
@@ -782,7 +986,7 @@ Fri Jul 24 20:52:05 IST 202
   - Not a static model: _Accessible to developers for modfication_
   - Project object
     - 1-to-1 mapped to a `build.gradle`
-    - `project`: corresponding object reference
+    - `preject`: corresponding object reference
   - Task object
     - Project is a collection of tasks (compile, create jar file etc.)
     - Task is a collection of (smaller) actions performed by gradle
@@ -796,7 +1000,7 @@ Fri Jul 24 20:52:05 IST 202
   - Not a static model: _Accessible to developers for modfication_
   - Project object
     - 1-to-1 mapped to a `build.gradle`
-    - `project`: corresponding object reference
+    - `preject`: corresponding object reference
   - Task object
     - Project is a collection of tasks (compile, create jar file etc.)
     - Task is a collection of (smaller) actions performed by gradle
