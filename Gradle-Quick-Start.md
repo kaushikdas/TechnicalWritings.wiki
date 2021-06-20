@@ -677,37 +677,37 @@ apply from: 'archiver.gradle'   // This applies the script plugin
 // We will use `base` plugin calling the method apply
 // .. This plugin provides some naming conventions, for example,
 // .. the output archive's directory is build/distributions
-apply plugin: 'base'	// eqv. apply(plugin: 'base')
+apply plugin: 'base'  // eqv. apply(plugin: 'base')
 
 task archiveTextFiles(type: Tar) { // Use Tar type task
-		from 'src'							// Copy the input files from 'src' dir
-		into 'text'							// Output of copy
+    from 'src'              // Copy the input files from 'src' dir
+    into 'text'              // Output of copy
 
-		include '**/*.text'			// Copy  .text files including sub-dirs
-		includeEmptyDirs = false				// Exclude empty dirs
+    include '**/*.text'      // Copy  .text files including sub-dirs
+    includeEmptyDirs = false        // Exclude empty dirs
 
-		rename '(.+).text', '$1.txt'		// rename .text -> .txt
+    rename '(.+).text', '$1.txt'    // rename .text -> .txt
 
-		compression = Compression.GZIP	// `Compression.GZIP` is an enum
+    compression = Compression.GZIP  // `Compression.GZIP` is an enum
 
-		// We do not need below 2 line because base plugin provides
-		// these confgurations
-		//	archiveFileName = "dccs.zip"
-		//	destinationDirectory = file("build/dist")
+    // We do not need below 2 line because base plugin provides
+    // these confgurations
+    //  archiveFileName = "dccs.zip"
+    //  destinationDirectory = file("build/dist")
 
     // Render output messages
-		doFirst {
-				println 'Starting archiving task'
-		}
+    doFirst {
+        println 'Starting archiving task'
+    }
 
-		doLast {
-				println 'Archive complete. Good bye!'
-		}
+    doLast {
+        println 'Archive complete. Good bye!'
+    }
 }
 
 task createTextArchive() {
-		// This is just an AGGREGATOR task
-		dependsOn archiveTextFiles
+    // This is just an AGGREGATOR task
+    dependsOn archiveTextFiles
 }
 
 ```
