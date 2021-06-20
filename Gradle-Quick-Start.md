@@ -10,6 +10,7 @@
   - [1.2. Essentials](#12-essentials)
   - [1.2.1. Conventions](#121-conventions)
   - [1.2.2. Gradle Tasks](#122-gradle-tasks)
+  - [1.2.3. Build lifecyle phases](#123-build-lifecyle-phases)
 - [2. Creating Java Project in IntelliJ (Community 2020.1) without using Gradle](#2-creating-java-project-in-intellij-community-20201-without-using-gradle)
   - [2.1. Problems with this approach](#21-problems-with-this-approach)
 - [3. Java Plugin for Gradle](#3-java-plugin-for-gradle)
@@ -49,13 +50,16 @@
 * Tasks: detailed build steps
 * Gradle parses the build file and creates a **DAG** (**D**irected **A**cyclic **G**raph) of tasks
 
-```pwsh
-❯ mkdir hello-gradle
+```bash
+~ $ mkdir hello-gradle
 
-❯ cd .\hello-gradle\
+~ $ cd hello-gradle
 ```
 
 Create a file `build.gradle`:
+```bash
+~/hello-gradle $ vi build.gradle
+```
 ```groovy
 task helloGradleTask { // Create task named helloGradleTask
     doLast { // add a method to the task
@@ -65,8 +69,8 @@ task helloGradleTask { // Create task named helloGradleTask
 ```
 
 Run the created task
-```pwsh
-❯ gradle helloGradleTask
+```bash
+~/hello-gradle $ gradle helloGradleTask
 
 > Task :helloGradleTask
 Hello Gradle!
@@ -251,6 +255,9 @@ already)
 
 - Gradle properties file &mdash; `gradle.properties`
   - Resides in the project root directory or Gradle user home directory
+    - If exists in the Gradle user home directory, then it's 
+      configuration applies to all Gradle projects executed on the 
+      machine
   - Preconfigures the runtime behaviour
 
   ```
@@ -382,58 +389,25 @@ already)
 
       > Target (`build/docs`) directory will be created is not present
 
-    ```powershell
-    ❯ tree /f
-    Folder PATH listing for volume OS
-    Volume serial number is 7EAF-2756
-    C:.
-    │   build.gradle
-    │   gradle.properties
-    │   gradlew
-    │   gradlew.bat
-    │   settings.gradle
-    │
-    ├───.gradle
-    │   ├───6.4.1
-    │   │   │   gc.properties
-    │   │   │
-    │   │   ├───executionHistory
-    │   │   │       executionHistory.bin
-    │   │   │       executionHistory.lock
-    │   │   │
-    │   │   ├───fileChanges
-    │   │   │       last-build.bin
-    │   │   │
-    │   │   ├───fileHashes
-    │   │   │       fileHashes.bin
-    │   │   │       fileHashes.lock
-    │   │   │
-    │   │   └───vcsMetadata-1
-    │   ├───buildOutputCleanup
-    │   │       buildOutputCleanup.lock
-    │   │       cache.properties
-    │   │       outputFiles.bin
-    │   │
-    │   ├───checksums
-    │   │       checksums.lock
-    │   │
-    │   └───vcs-1
-    │           gc.properties
-    │
-    ├───gradle
-    │   └───wrapper
-    │           gradle-wrapper.jar
-    │           gradle-wrapper.properties
-    │
-    └───md
-        │   readme.md
-        │   ReadMe.txt
-        │
-        ├───sd
-        │       errors.txt
-        │       read_style.md
-        │
-        └───sd_bak
+    ```bash
+    ~/hello-gradle $ tree
+    .
+    ├── build.gradle
+    ├── gradle
+    │   └── wrapper
+    │       ├── gradle-wrapper.jar
+    │       └── gradle-wrapper.properties
+    ├── gradle.properties
+    ├── gradlew
+    ├── gradlew.bat
+    ├── md
+    │   ├── ReadMe.txt
+    │   ├── readme.md
+    │   ├── sd
+    │   │   ├── errors.txt
+    │   │   └── read_style.md
+    │   └── sd_bak
+    └── settings.gradle
     ```
     ```groovy
     task copyDocs(type: Copy) {
@@ -447,21 +421,21 @@ already)
     }    
     ```
     Execute the `copyDocs` task:
-    ```powershell
-    ❯ gradle copyDocs
+    ```bash
+    ~/hello-gradle $ gradle copyDocs
 
     BUILD SUCCESSFUL in 2s       
     1 actionable task: 1 executed
 
     ```
     Now the `build/docs` directory have the `.md` files from `md` dir:
-    ```powershell
-    ├───build
-    │   └───docs
-    │       │   readme.md
-    │       │
-    │       └───sd
-    │               read_style.md
+    ```bash
+    ~/hello-gradle $ tree build
+    build
+    └── docs
+        ├── readme.md
+        └── sd
+            └── read_style.md
     ```
     - Let us now add another typed task `createZip` using the task type
       `Zip` to zip the contents from `build/docs` to `build/dist` 
@@ -474,25 +448,21 @@ already)
       destinationDirectory = file("build/dist")
     }
     ```
-    ```powershell
-    ❯ gradle createZip
+    ```bash
+    ~/hello-gradle $ gradle createZip
 
     BUILD SUCCESSFUL in 1s
     1 actionable task: 1 executed
     ```
-    ```powershell
-    ❯ tree build /f
-    Folder PATH listing for volume OS
-    Volume serial number is 000000DD 7EAF:2756
-    C:\USERS\KAUSPRATMAHA\HELLO-GRADLE\BUILD
-    ├───dist
-    │       dccs.zip
-    │
-    └───docs
-        │   readme.md
-        │
-        └───sd
-                read_style.md
+    ```bash
+    ~/hello-gradle $ tree build
+    build
+    ├── dist
+    │   └── dccs.zip    # created zip file
+    └── docs
+        ├── readme.md
+        └── sd
+            └── read_style.md
     ```
     - We can make the `createZip` task to depend on `copyDocs` task by
       calling `dependsOn` method &mdash; then if we invoke `createZip`
@@ -516,13 +486,103 @@ already)
         dependsOn copyDocs
     }
     ```
-    ```powershell
-    ❯ gradle createZip
+    ```bash
+    ~/hello-gradle $ gradle createZip
 
     BUILD SUCCESSFUL in 1s
     2 actionable tasks: 2 up-to-date
     ```
       
+
+
+#### 1.2.3. Build lifecyle phases
+
+```
+   ┌──────────────┐
+   │Initialization│   --> Evaluates the settings.gradle file
+   │    Phase     │       and sets up the build
+   └──────────────┚
+           │
+           │
+           ╽
+           ▼
+   ┌─────-────────┐
+   │Configuration │   --> Parses and evaluates the build script(s)  
+   │    Phase     │       and runs the configuration logic like
+   └──────────────┘       assigning values to properties or
+           │              calling task methods as exposed by the 
+           │              APIs
+           ╽
+           ▼
+   ┌──────────────┐
+   │  Execution   │   --> Execute the task actions in correct order
+   │    Phase     │
+   └──────────────┘
+```
+```groovy
+// configuration code
+
+task helloGradleTask {
+  // configuration code
+
+  doFirst {
+    // execution code
+  }
+
+  doLast {
+    // execution code
+  }
+}
+```
+  - We can add to a task as many actions we want using `doFirst` or
+    `doLast`
+
+  ```groovy
+  task multiActionTask {
+      // Initial declaration of task containing the first & last actions 
+      doFirst {
+          println "[2] Initially declared FIRST action"
+      }
+
+      doLast {
+          println "[3] Initially declared LAST action"
+      }
+  }
+
+  // Additive doFirst closures are inserted at the BEGINNING of the list
+  // of actions 
+  multiActionTask.doFirst {
+      println '[1] another doFirst'
+  }
+  // Additive doFirst closures are inserted at the BEGINNING of the list
+  // of actions 
+  multiActionTask.doFirst {
+      println '[0] another doFirst'
+  }
+  // Additive doLast closures are inserted at the END of the actions list
+  multiActionTask.doLast {
+      println '[4] another doLast'
+  }
+  // Additive doLast closures are inserted at the END of the actions list
+  multiActionTask.doLast {
+      println '[5] another doLast'
+  }
+  ```
+  ```bash
+  ~/hello-gradle $ ./gradlew multiActionTask
+  
+  > Task :multiActionTask
+  [0] another doFirst
+  [1] another doFirst
+  [2] Initially declared FIRST action
+  [3] Initially declared LAST action
+  [4] another doLast
+  [5] another doLast
+
+  BUILD SUCCESSFUL in 1s
+  1 actionable task: 1 executed
+
+  ```
 
 ### 2. Creating Java Project in IntelliJ (Community 2020.1) without using Gradle
 * Create Java project to emulate a very basic Sensor Event
