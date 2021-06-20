@@ -1,6 +1,6 @@
 ### Allowing other to access GCP VM
 From VM
-```shell
-$ ssh-keygen -t rsa -f ~/.ssh/prats-gcp-ssh-key -C prats
-```
+<pre>
+$ <b>ssh-keygen -t rsa -f ~/.ssh/prats-gcp-ssh-key -C prats</b>
+</pre>
 Keep the paraphrase empty
