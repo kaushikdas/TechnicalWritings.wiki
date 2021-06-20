@@ -11,6 +11,8 @@
   - [1.2.1. Conventions](#121-conventions)
   - [1.2.2. Gradle Tasks](#122-gradle-tasks)
   - [1.2.3. Build lifecyle phases](#123-build-lifecyle-phases)
+  - [1.2.4. Plugins](#124-plugins)
+  - [1.2.5. A demo exercise](#125-a-demo-exercise)
 - [2. Creating Java Project in IntelliJ (Community 2020.1) without using Gradle](#2-creating-java-project-in-intellij-community-20201-without-using-gradle)
   - [2.1. Problems with this approach](#21-problems-with-this-approach)
 - [3. Java Plugin for Gradle](#3-java-plugin-for-gradle)
@@ -492,8 +494,6 @@ already)
     BUILD SUCCESSFUL in 1s
     2 actionable tasks: 2 up-to-date
     ```
-      
-
 
 #### 1.2.3. Build lifecyle phases
 
@@ -584,6 +584,195 @@ task helloGradleTask {
 
   ```
 
+#### 1.2.4. Plugins
+
+**Goals of Plugins**
+- Avoid repetitive code
+- Make build logic more _maintainable_
+- Poivide _reusable_ functionality across projects
+
+**Types of Plugins**
+1. **Script** plugins
+   - Just another build script that can be included in the main 
+   `build.gradle` script
+
+   ```
+                /------ includes ----> publishing.gradle
+               /
+   build.gradle
+               \
+                \------ includes ----> deployment.gradle
+
+   ```
+   - Useful to split the build logic in multiple scripts for better
+     maintainability
+
+2. **Binary** plugins
+   - Used for more complex logic
+   - Implemented as class files; bundled as `JAR` files
+
+   ```
+                /------ includes ----> Gradle core plugins
+               /
+   build.gradle
+               \
+                \------ includes ----> Community pluginss
+
+   ```
+#### 1.2.5. A demo exercise
+
+1. Create a tsk of type `Tar` bundling text files
+2. Rename the file extension from `.text` to `.txt`
+3. Should not include empty directories
+4. Compressed by **Gzip** and produced in builds or distributions
+5. The task should print message before start and end of archiving
+6. Create another task that depends on this task
+
+We will consider below directory for this exercise:
+
+```
+$ cd archive-demo
+~/archive-demo $ tree
+.
+├── customers.csv
+└── src
+    ├── bin
+    │   └── 1.0.0.dat
+    │   └── versions.text
+    ├── bugs.text
+    ├── inputs
+    └── readme.text
+```
+
+In the final archive we do not expect the empty `inputs` directory. 
+
+**STEPS**
+
+1. Let us first create the wrapper:
+
+```bash
+~/archive-demo $ gradle wrapper
+
+BUILD SUCCESSFUL in 10s      
+1 actionable task: 1 executed
+```
+
+2. Create the `build.gradle` file:
+
+```bash
+~/archive-demo $ vi build.gradle
+```   
+```groovy
+// We will use (our) script plugin - archiver.gradle
+apply from: 'archiver.gradle'   // This applies the script plugin
+
+```
+
+3. Create the script plugin file used by the `build.gradle` file:
+
+```bash
+~/archive-demo $ vi archiver.gradle
+```
+```groovy
+// We will use `base` plugin calling the method apply
+// .. This plugin provides some naming conventions, for example,
+// .. the output archive's directory is build/distributions
+apply plugin: 'base'	// eqv. apply(plugin: 'base')
+
+task archiveTextFiles(type: Tar) { // Use Tar type task
+		from 'src'							// Copy the input files from 'src' dir
+		into 'text'							// Output of copy
+
+		include '**/*.text'			// Copy  .text files including sub-dirs
+		includeEmptyDirs = false				// Exclude empty dirs
+
+		rename '(.+).text', '$1.txt'		// rename .text -> .txt
+
+		compression = Compression.GZIP	// `Compression.GZIP` is an enum
+
+		// We do not need below 2 line because base plugin provides
+		// these confgurations
+		//	archiveFileName = "dccs.zip"
+		//	destinationDirectory = file("build/dist")
+
+    // Render output messages
+		doFirst {
+				println 'Starting archiving task'
+		}
+
+		doLast {
+				println 'Archive complete. Good bye!'
+		}
+}
+
+task createTextArchive() {
+		// This is just an AGGREGATOR task
+		dependsOn archiveTextFiles
+}
+
+```
+
+4. Run the _aggregator_ task `createTextArchive`:
+
+```bash
+~/archive-demo $ ./gradlew createTextArchive --console=verbose
+
+> Task :archiveTextFiles
+Starting archiving task 
+Archive complete. Good bye!
+
+> Task :createTextArchive
+
+BUILD SUCCESSFUL in 2s
+1 actionable task: 1 executed
+```
+
+5. Verify the output
+
+```bash
+~/archive-demo $ tree
+.
+├── archiver.gradle
+├── build
+│   └── distributions
+│       └── archive-demo.tgz      # Created output archive
+├── build.gradle
+├── customers.csv
+├── gradle
+│   └── wrapper
+│       ├── gradle-wrapper.jar
+│       └── gradle-wrapper.properties
+├── gradlew
+├── gradlew.bat
+└── src
+    ├── bin
+    │   ├── 1.0.0.dat
+    │   └── versions.text
+    ├── bugs.text
+    ├── inputs
+    └── readme.text
+
+7 directories, 12 files
+```
+```bash
+~/archive-demo $ tar -tzvf build/distributions/archive-demo.tgz
+drwxr-xr-x 0/0               0 2021-06-20 15:03 text/
+drwxr-xr-x 0/0               0 2021-06-20 14:56 text/bin/
+-rw-r--r-- 0/0               0 2021-06-20 14:56 text/bin/versions.txt
+-rw-r--r-- 0/0               0 2021-06-20 14:06 text/bugs.txt
+-rw-r--r-- 0/0               0 2021-06-20 14:05 text/readme.txt
+```
+
+Let us how we can use script and binary plugins to modify the
+`build.gradle` that we created previously with two tasks: `copyDocs` and
+`createZip`.
+
+1. Create a file `archive.gradle` that has exactly same two tasks: 
+`copyDocs` and `createZip`.
+
+```
+
+```
 ### 2. Creating Java Project in IntelliJ (Community 2020.1) without using Gradle
 * Create Java project to emulate a very basic Sensor Event
   1. File -> New -> Project
