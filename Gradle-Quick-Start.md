@@ -17,6 +17,7 @@
   - [2.1. Problems with this approach](#21-problems-with-this-approach)
 - [3. Java Plugin for Gradle](#3-java-plugin-for-gradle)
   - [3.1. Add Gradle to Simple Java Project (SensorEvent)](#31-add-gradle-to-simple-java-project-sensorevent)
+  - [3.2. Add Gradle to Simple Java Project (SensorEvent)](#32-add-gradle-to-simple-java-project-sensorevent)
 - [4. Creating Gradle Project in IntelliJ (Community 2020.1)](#4-creating-gradle-project-in-intellij-community-20201)
   - [4.1. Using SLF4J](#41-using-slf4j)
   - [4.2. Creating Executable JAR](#42-creating-executable-jar)
@@ -847,6 +848,266 @@ import com.google.gson.GsonBuilder;
   * Test
 
 #### 3.1. Add Gradle to Simple Java Project (SensorEvent)
+
+1. Create a directory structure as expected the java plugin
+   
+   ```bash
+   $ mkdir -p GradleLab_GsonGradle/src/main/java
+
+   $ mkdir -p GradleLab_GsonGradle/src/main/resources
+   ```
+
+2. In IntelliJ open the directory `GradleLab_GsonGradle` using menu
+   File -> Open
+
+3. **Important** Right click the `java` folder -> `Mark Directory as` ->
+   `Sources Root`
+
+4. Right click the `java` directory -> New -> Java Class -> 
+   `lab.java.gradle.kaushik.SeonsorEvent` and add code to
+   `SensorEvent.java`
+
+5. Add `build.gradle` file at the root of project and add java plugin to
+   that as below:
+
+    ```groovy
+    plugins {
+      id 'java'
+    }
+    ```
+    Directory structure at this point will be like:
+
+    ```bash
+    $ tree GradleLab_GsonGradle
+    GradleLab_GsonGradle
+    ├── build.gradle
+    └── src
+        └── main
+            ├── java
+            │   └── lab
+            │       └── java
+            │           └── gradle
+            │               └── kaushik
+            │                   └── SensorEvent.java
+            └── resources
+
+    8 directories, 2 files
+    ```
+
+6. Generate gradle wrapper:
+   
+    ```bash
+    $ gradle wrapper
+
+    BUILD SUCCESSFUL in 1s       
+    1 actionable task: 1 executed
+    ```
+    We will have new files and directories like below:
+    ```bash
+    GradleLab_GsonGradle
+    ├── build.gradle
+    ├── gradle                            # new directory
+    │   └── wrapper
+    │       ├── gradle-wrapper.jar
+    │       └── gradle-wrapper.properties
+    ├── gradlew                           # new file
+    ├── gradlew.bat                       # new file
+    └── src
+        └── main
+            ├── java
+            │   └── lab
+            │       └── java
+            │           └── gradle
+            │               └── kaushik
+            │                   └── SensorEvent.java
+            └── resources
+
+    10 directories, 6 files
+    ```
+
+    We can now see the tasks that the java plugin brings using 
+    `gradlew tasks`:
+
+    ```bash
+    $ ./gradlew tasks--all
+
+    > Task :tasks
+
+    ------------------------------------------------------------
+    Tasks runnable from root project
+    ------------------------------------------------------------
+
+    Build tasks
+    -----------
+    assemble - Assembles the outputs of this project.
+    build - Assembles and tests this project.
+    buildDependents - Assembles and tests this project and all projects that depend on it.
+    buildNeeded - Assembles and tests this project and all projects it depends on.
+    classes - Assembles main classes.
+    clean - Deletes the build directory.
+    jar - Assembles a jar archive containing the main classes.
+    testClasses - Assembles test classes.
+
+    Build Setup tasks
+    -----------------
+    init - Initializes a new Gradle build.
+    wrapper - Generates Gradle wrapper files.
+
+    Documentation tasks
+    -------------------
+    javadoc - Generates Javadoc API documentation for the main source code.
+
+    Help tasks
+    ----------
+    buildEnvironment - Displays all buildscript dependencies declared in root project 'GradleLab_GsonGradle'.
+    components - Displays the components produced by root project 'GradleLab_GsonGradle'. [incubating]
+    dependencies - Displays all dependencies declared in root project 'GradleLab_GsonGradle'.
+    dependencyInsight - Displays the insight into a specific dependency in root project 'GradleLab_GsonGradle'.
+    dependentComponents - Displays the dependent components of components in root project 'GradleLab_GsonGradle'. [incubating]
+    help - Displays a help message.
+    model - Displays the configuration model of root project 'GradleLab_GsonGradle'. [incubating]
+    outgoingVariants - Displays the outgoing variants of root project 'GradleLab_GsonGradle'.
+    projects - Displays the sub-projects of root project 'GradleLab_GsonGradle'.
+    properties - Displays the properties of root project 'GradleLab_GsonGradle'.
+    tasks - Displays the tasks runnable from root project 'GradleLab_GsonGradle'.
+
+    Verification tasks
+    ------------------
+    check - Runs all checks.
+    test - Runs the unit tests.
+
+    Other tasks
+    -----------
+    compileJava - Compiles main Java source.
+    compileTestJava - Compiles test Java source.
+    prepareKotlinBuildScriptModel
+    processResources - Processes main resources.
+    processTestResources - Processes test resources.
+
+    Rules
+    -----
+    Pattern: clean<TaskName>: Cleans the output files of a task.
+    Pattern: build<ConfigurationName>: Assembles the artifacts of a configuration.
+    Pattern: upload<ConfigurationName>: Assembles and uploads the artifacts belonging to a configuration.
+
+    BUILD SUCCESSFUL in 1s
+    1 actionable task: 1 executed
+    ```
+
+  7. **Compiling** Java source code. There are 2 tasks, `compileJava` 
+     and `processResources` that we can use.  
+      - `compileJava`: This task will compile any `.java` file inside 
+        `src/main/java` directory and compiled class files will be
+        generated under `build/classes` directory.
+
+        ```bash
+        $ ./gradlew compileJava --console=verbose
+        > Task :compileJava
+
+        BUILD SUCCESSFUL in 3s
+        1 actionable task: 1 executed
+        ```       
+      - `processResources`: This task copies the resource files to `build`
+        directory. For our thos basic project we do not have any resources
+        so far:
+
+        ```bash
+        $ ./gradlew processResources --console=verbose
+        > Task :processResources NO-SOURCE
+
+        BUILD SUCCESSFUL in 1s
+        ```
+      - Instead of using `compileJava` and `processResources`
+        individually everytime, we can use the _aggregator_ task 
+        `classes` that perform both the tasks:
+        ```bash
+        $ ./gradlew classes --console=verbose
+        > Task :compileJava
+        > Task :processResources NO-SOURCE
+        > Task :classes
+
+        BUILD SUCCESSFUL in 1s
+        1 actionable task: 1 executed
+        ```
+      - We can set more compiler options inside `build.gradle`. For 
+        example we can set source nad target compatibility of our 
+        project using the `java` extension created by the java plugin.
+        We can also set the compiler option to stop compilation in case
+        of any warning
+
+        ```groovy
+        java {
+            sourceCompatibility = JavaVersion.VERSION_11
+            targetCompatibility = JavaVersion.VERSION_11
+        }
+
+        compileJava {
+            options.compilerArgs << '-Werror'
+        }
+        ```  
+
+  8. Packaging a JAR file using the `jar` task of `java` plugin. The
+     `jar` task as such does not need any special properties to be
+     set. But we can configire some useful properties of the `jar` 
+     task, (say) to give a meaningful name to the jar, to make the
+     jar executable.
+
+     - `java` plugin's `jar` task generates the jar under `build/libs`
+  
+
+      ```groovy
+      plugins {
+          id 'java'
+      }
+
+      version = '1.0-SNAPSHOT'
+
+      java {
+          sourceCompatibility = JavaVersion.VERSION_11
+          targetCompatibility = JavaVersion.VERSION_11
+      }
+
+      compileJava {
+          options.compilerArgs << '-Werror'
+      }
+
+      jar {
+          // Give a meaningful name to our jar, else it will be the root
+          // project name, by default. In case the version property is
+          // defined, the jar will also have the version included in the
+          // jar name
+          archiveBaseName = 'SensorEvent'
+
+          // Make the jar executable
+          manifest {
+              attributes "Main-Class": 'lab.java.gradle.kaushik.SensorEvent'
+          }
+      }
+      ```
+      ```bash
+      $ ./gradlew clean --console=verbose
+      > Task :clean
+
+      BUILD SUCCESSFUL in 2s
+      1 actionable task: 1 executed
+
+      $ ./gradlew jar --console=verbose  
+      > Task :compileJava
+      > Task :processResources NO-SOURCE
+      > Task :classes
+      > Task :jar
+
+      BUILD SUCCESSFUL in 2s
+      2 actionable tasks: 2 executed
+
+      $ java -jar .\build\libs\SensorEvent-1.0-SNAPSHOT.jar
+      SensorEvent{id='100-101-102-103', capability='motionSensor', value='active'}
+      ```
+#### 3.2. Add Gradle to Simple Java Project (SensorEvent)
+
+> This approach does NOT follow _directory structure convention_
+> expected by the java plugin
+
 1. Create the Java as described [Section 2](#2-creating-java-project-in-intellij-community-20201-without-using-gradle)
 2. Create a new file `build.gradle` under the root directory
 
