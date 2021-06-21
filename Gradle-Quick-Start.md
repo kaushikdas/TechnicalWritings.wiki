@@ -994,115 +994,269 @@ import com.google.gson.GsonBuilder;
     1 actionable task: 1 executed
     ```
 
-  7. **Compiling** Java source code. There are 2 tasks, `compileJava` 
-     and `processResources` that we can use.  
-      - `compileJava`: This task will compile any `.java` file inside 
-        `src/main/java` directory and compiled class files will be
-        generated under `build/classes` directory.
-
-        ```bash
-        $ ./gradlew compileJava --console=verbose
-        > Task :compileJava
-
-        BUILD SUCCESSFUL in 3s
-        1 actionable task: 1 executed
-        ```       
-      - `processResources`: This task copies the resource files to `build`
-        directory. For our thos basic project we do not have any resources
-        so far:
-
-        ```bash
-        $ ./gradlew processResources --console=verbose
-        > Task :processResources NO-SOURCE
-
-        BUILD SUCCESSFUL in 1s
-        ```
-      - Instead of using `compileJava` and `processResources`
-        individually everytime, we can use the _aggregator_ task 
-        `classes` that perform both the tasks:
-        ```bash
-        $ ./gradlew classes --console=verbose
-        > Task :compileJava
-        > Task :processResources NO-SOURCE
-        > Task :classes
-
-        BUILD SUCCESSFUL in 1s
-        1 actionable task: 1 executed
-        ```
-      - We can set more compiler options inside `build.gradle`. For 
-        example we can set source nad target compatibility of our 
-        project using the `java` extension created by the java plugin.
-        We can also set the compiler option to stop compilation in case
-        of any warning
-
-        ```groovy
-        java {
-            sourceCompatibility = JavaVersion.VERSION_11
-            targetCompatibility = JavaVersion.VERSION_11
-        }
-
-        compileJava {
-            options.compilerArgs << '-Werror'
-        }
-        ```  
-
-  8. Packaging a JAR file using the `jar` task of `java` plugin. The
-     `jar` task as such does not need any special properties to be
-     set. But we can configire some useful properties of the `jar` 
-     task, (say) to give a meaningful name to the jar, to make the
-     jar executable.
-
-     - `java` plugin's `jar` task generates the jar under `build/libs`
+7. **Compiling** Java source code. There are 2 tasks, `compileJava` 
+  and `processResources` that we can use.  
   
+   - `compileJava`: This task will compile any `.java` file inside 
+     `src/main/java` directory and compiled class files will be
+     generated under `build/classes` directory.
 
-      ```groovy
-      plugins {
-          id 'java'
+     ```bash
+     $ ./gradlew compileJava --console=verbose
+     > Task :compileJava
+
+     BUILD SUCCESSFUL in 3s
+     1 actionable task: 1 executed
+     ```       
+   - `processResources`: This task copies the resource files to `build`
+     directory. For our thos basic project we do not have any resources
+     so far:
+
+     ```bash
+     $ ./gradlew processResources --console=verbose
+     > Task :processResources NO-SOURCE
+
+     BUILD SUCCESSFUL in 1s
+     ```
+   - Instead of using `compileJava` and `processResources`
+     individually everytime, we can use the _aggregator_ task 
+     `classes` that perform both the tasks:
+     ```bash
+     $ ./gradlew classes --console=verbose
+     > Task :compileJava
+     > Task :processResources NO-SOURCE
+     > Task :classes
+
+     BUILD SUCCESSFUL in 1s
+     1 actionable task: 1 executed
+     ```
+   - We can set more compiler options inside `build.gradle`. For 
+     example we can set source nad target compatibility of our 
+     project using the `java` extension created by the java plugin.
+     We can also set the compiler option to stop compilation in case
+     of any warning
+
+     ```groovy
+     java {
+         sourceCompatibility = JavaVersion.VERSION_11
+         targetCompatibility = JavaVersion.VERSION_11
+     }
+
+     compileJava {
+         options.compilerArgs << '-Werror'
+     }
+     ```  
+
+8. Packaging a JAR file using the `jar` task of `java` plugin. The
+  `jar` task as such does not need any special properties to be
+  set. But we can configire some useful properties of the `jar` 
+  task, (say) to give a meaningful name to the jar, to make the
+  jar executable.
+
+  - `java` plugin's `jar` task generates the jar under `build/libs`
+
+    ```groovy
+    plugins {
+        id 'java'
+    }
+
+    version = '1.0-SNAPSHOT'
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    compileJava {
+        options.compilerArgs << '-Werror'
+    }
+
+    jar {
+        // Give a meaningful name to our jar, else it will be the root
+        // project name, by default. In case the version property is
+        // defined, the jar will also have the version included in the
+        // jar name
+        archiveBaseName = 'SensorEvent'
+
+        // Make the jar executable
+        manifest {
+            attributes "Main-Class": 'lab.java.gradle.kaushik.SensorEvent'
+        }
+    }
+    ```
+    Build the `jar`
+
+    ```bash
+    $ ./gradlew clean --console=verbose
+    > Task :clean
+
+    BUILD SUCCESSFUL in 2s
+    1 actionable task: 1 executed
+
+    $ ./gradlew jar --console=verbose  
+    > Task :compileJava
+    > Task :processResources NO-SOURCE
+    > Task :classes
+    > Task :jar
+
+    BUILD SUCCESSFUL in 2s
+    2 actionable tasks: 2 executed
+    ```
+    Run the `jar`
+
+    ```bash
+    $ java -jar .\build\libs\SensorEvent-1.0-SNAPSHOT.jar
+    SensorEvent{id='100-101-102-103', capability='motionSensor', value='active'}
+    ```
+
+    > The Java plugin can produce both library and executable
+    > application type of artifacts
+
+9. The **Java Application** plugin
+
+- It helps to run the application directly from the build (using the 
+  `run` task that it provides) or to produce an 
+  _executable distribution_. The important tasks that ot provides are:
+  - the `run` task that executes the main class of the program
+  - the `installDist` task that generates operating system specific 
+    scripts suitable for starting the program
+  - the `distZip` or `distTar` task that bundle the distribution as zip 
+    or tar file
+
+- Let us apply the application plugin
+
+  **STEPS**
+
+  1. Change the `build.gradle` file to apply the application plugin  
+  ```groovy
+  plugins {
+    id 'java'
+    id 'application'    // apply application plugin
+                        // IMP: It needs mainClass property to be set
+  }
+
+  version = '1.0-SNAPSHOT'
+
+  java {
+      sourceCompatibility = JavaVersion.VERSION_11
+      targetCompatibility = JavaVersion.VERSION_11
+  }
+
+  compileJava {
+      options.compilerArgs << '-Werror'
+  }
+
+  application {
+      // Set mandatory mainClass property for application plugin
+      mainClassName = 'lab.java.gradle.kaushik.SensorEvent'
+  }
+
+  jar {
+      // Give a meaningful name to our jar, else it will be the root
+      // project name, by default. In case the version property is
+      // defined, the jar will also have the version included in the
+      // jar name
+      archiveBaseName = 'SensorEvent'
+
+      // Make the jar executable
+      manifest {
+          attributes "Main-Class": 'lab.java.gradle.kaushik.SensorEvent'
       }
+  }
+  
+  ```
+  2. Run the `run` task
 
-      version = '1.0-SNAPSHOT'
+  ```bash
+  $ ./gradlew run --console=verbose
+  > Task :compileJava
+  > Task :processResources NO-SOURCE
+  > Task :classes
 
-      java {
-          sourceCompatibility = JavaVersion.VERSION_11
-          targetCompatibility = JavaVersion.VERSION_11
-      }
+  > Task :run
+  SensorEvent{id='100-101-102-103', capability='motionSensor', value='active'}
 
-      compileJava {
-          options.compilerArgs << '-Werror'
-      }
+  BUILD SUCCESSFUL in 2s
+  2 actionable tasks: 2 executed
+  ```
 
-      jar {
-          // Give a meaningful name to our jar, else it will be the root
-          // project name, by default. In case the version property is
-          // defined, the jar will also have the version included in the
-          // jar name
-          archiveBaseName = 'SensorEvent'
+  3. Run the `installDist` task
 
-          // Make the jar executable
-          manifest {
-              attributes "Main-Class": 'lab.java.gradle.kaushik.SensorEvent'
-          }
-      }
-      ```
+  ```bash
+  $ ./gradlew installDist --console=verbose
+  > Task :compileJava
+  > Task :processResources NO-SOURCE
+  > Task :classes
+  > Task :jar
+  > Task :startScripts
+  > Task :installDist
+
+  BUILD SUCCESSFUL in 2s
+  4 actionable tasks: 4 executed
+  ```
+    - This will generate OS specific executables to run the project under
+      `build/install/bin` 
       ```bash
-      $ ./gradlew clean --console=verbose
-      > Task :clean
-
-      BUILD SUCCESSFUL in 2s
-      1 actionable task: 1 executed
-
-      $ ./gradlew jar --console=verbose  
-      > Task :compileJava
-      > Task :processResources NO-SOURCE
-      > Task :classes
-      > Task :jar
-
-      BUILD SUCCESSFUL in 2s
-      2 actionable tasks: 2 executed
-
-      $ java -jar .\build\libs\SensorEvent-1.0-SNAPSHOT.jar
+      $ tree build/install
+      build/install
+      └── GradleLab_GsonGradle
+          ├── bin
+          │   ├── GradleLab_GsonGradle      # x-Nix specific executable
+          │   └── GradleLab_GsonGradle.bat  # For Windows
+          └── lib
+              └── SensorEvent-1.0-SNAPSHOT.jar
+      ```
+      Run the executable
+      ```
+      $ ./build/install/SensorEvent/bin/GradleLab_GsonGradle
       SensorEvent{id='100-101-102-103', capability='motionSensor', value='active'}
       ```
+      - Note `SensorEvent-1.0-SNAPSHOT.jar` is also generated because 
+        this task also runs the `jar` task as indiciated in the output
+      - To change the output file and directory names (by default as per
+        the root directory ,i.e., `GradleLab_GsonGradle` in this case)
+        we need to update the `rootProject.name` in `seetings.gradle` file
+        ```bash
+        # Create settings.gradle at the root level
+        $ cat ./settings.gradle
+        rootProject.name = 'SensorEvent'
+        ```
+        Now the name will reflect the root project name from 
+        `settings.gradle` file:
+
+        ```bash
+        $ tree build/install
+        build/install
+        └── SensorEvent               # from rootProject.name
+            ├── bin
+            │   ├── SensorEvent       # from rootProject.name
+            │   └── SensorEvent.bat   # from rootProject.name
+            └── lib
+                └── SensorEvent-1.0-SNAPSHOT.jar
+        ```
+  3. Run `distTar` and `distZip` tasks which will create the 
+    distributable packages under `build/distributions`
+
+    ```bash
+    $ ./gradlew distTar distZip --console=verbose
+    > Task :compileJava UP-TO-DATE
+    > Task :processResources NO-SOURCE
+    > Task :classes UP-TO-DATE
+    > Task :jar UP-TO-DATE
+    > Task :startScripts UP-TO-DATE
+    > Task :distTar
+    > Task :distZip
+
+    BUILD SUCCESSFUL in 1s
+    5 actionable tasks: 2 executed, 3 up-to-date
+    ```
+    ```bash
+    $ tree build/distributions/
+    build/distributions/
+    ├── SensorEvent-1.0-SNAPSHOT.tar  # Use proerties for jar task
+    └── SensorEvent-1.0-SNAPSHOT.zip  # Use proerties for jar task
+    ```
+
 #### 3.2. Add Gradle to Simple Java Project (SensorEvent)
 
 > This approach does NOT follow _directory structure convention_
